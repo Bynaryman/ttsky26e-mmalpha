@@ -1,10 +1,8 @@
 # A two-tile FP8 matrix multiplier
 
-Patrice Quinton and I wanted to try the matrix product from our IMPACT paper on a chip we could plug in and test. Patrice’s MMAlpha schedule gives each of the four answers its own processing element. When we put E4M3 arithmetic in all four, the five-stage SKY130 version took four Tiny Tapeout tiles. We had two.
+This SKY130 chip multiplies two 2×2 matrices of FP8 E4M3 values. The output bytes are the entries C11, C12, C21 and C22 of the product matrix C = A × B. For example, C12 is the dot product of the first row of A and the second column of B.
 
-We kept the five-stage HAriCo multiplier and gave it all eight products to do, one per clock. We issue the two terms of C11 together, then the two for C12, C21 and C22. A shared four-stage adder picks up each pair of rounded products. The byte order at the pins is the same as in the paper. The price of sharing the arithmetic is visible on the board: you count **17 clocks after the last byte** to get all four answers.
-
-— Louis Ledoux
+The MMAlpha design in the IMPACT paper assigns one processing element to each entry of C. Its five-stage FP8 implementation takes four Tiny Tapeout tiles. To fit the same computation in two tiles, this version shares one five-stage HAriCo multiplier and one four-stage adder. The multiplier accepts the two terms for C11 on successive clocks, followed by the pairs for C12, C21 and C22. The frame uses the same byte order as the paper design. All four entries are ready to read **17 rising edges after the eighth input byte**.
 
 ## What the chip computes
 
@@ -12,7 +10,7 @@ Each byte has one sign bit, four exponent bits (bias 7) and three fraction bits.
 
 One example from the paper makes the rounding easy to see. Take the row [−1.25, 1.125] and the column [1, 1.125]. The second product rounds to 1.25, so the chip returns exactly +0. Keeping the full product through the addition would give 0.015625. The board test includes this dot product.
 
-The paper is *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*. Its five-stage floating-point array occupied 52,104 µm² of standard cells and met 40 MHz in four tiles. The original integer Design02 and its layout figure are preserved in the [paper revision](https://github.com/Bynaryman/ttsky26e-mmalpha/tree/paper-design02).
+Louis Ledoux and Patrice Quinton describe the original array in *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*. Its five-stage floating-point array occupied 52,104 µm² of standard cells and met 40 MHz in four tiles. The original integer Design02 and its layout figure are preserved in the [paper revision](https://github.com/Bynaryman/ttsky26e-mmalpha/tree/paper-design02).
 
 ## A first test on the board
 
@@ -36,7 +34,7 @@ mpremote run board/bringup.py
 
 ## The SKY130 layout
 
-The tile measures **161.00 × 225.76 µm** (1×2). The routed design uses **20,493.4 µm²** of standard cells. We set the board target at **50 MHz** and also checked the extracted layout at 80 MHz. Both checks keep the input and output delay budgets at 4 ns. These are pre-silicon results.
+The tile measures **161.00 × 225.76 µm** (1×2). The routed design uses **20,493.4 µm²** of standard cells. The board target is **50 MHz**. Timing checks on the extracted layout used 4 ns input and output delay budgets at both 50 and 80 MHz. These are pre-silicon results.
 
 | Clock | Worst setup slack over nine corners | Worst hold slack over nine corners |
 |---|---:|---:|
