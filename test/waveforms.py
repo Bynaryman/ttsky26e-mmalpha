@@ -31,7 +31,7 @@ async def identity_and_seeded_random(dut):
 
         dut.uio_in.value = 0
         dut.ui_in.value = 0
-        for _ in range(17):
+        for _ in range(7):
             assert int(dut.uio_out.value) & 0xc0 == 0
             await pulse(dut)
 

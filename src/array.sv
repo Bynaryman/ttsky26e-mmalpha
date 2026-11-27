@@ -1,4 +1,89 @@
-// Generated operator bodies from CIRCT f3dc563e7. See the design notes in README.md.
+// CIRCT f3dc563e7 export of the paper Design02 E4M3 array.
+module e4m3_add_w8_l0(
+  input        clk,
+               reset,
+  input  [7:0] a,
+               b,
+  output [7:0] y
+);
+
+  wire [4:0] _GEN = {1'h0, b[6:3]};
+  wire [4:0] _GEN_0 = {1'h0, a[6:3]};
+  wire       _GEN_1 = a[6:0] >= b[6:0];
+  wire [7:0] _GEN_2 = _GEN_1 ? a : b;
+  wire [7:0] _GEN_3 = _GEN_1 ? b : a;
+  wire [4:0] _GEN_4 = _GEN_1 ? _GEN_0 - _GEN : _GEN - _GEN_0;
+  wire       _GEN_5 = _GEN_2[7] ^ _GEN_3[7];
+  wire       _GEN_6 = _GEN_2[6:3] == 4'h0;
+  wire       _GEN_7 = _GEN_3[6:3] == 4'h0;
+  wire       _GEN_8 = &(_GEN_2[6:3]);
+  wire       _GEN_9 = &(_GEN_3[6:3]);
+  wire       _GEN_10 = _GEN_2[2:0] == 3'h0;
+  wire       _GEN_11 = _GEN_3[2:0] == 3'h0;
+  wire       _GEN_12 = _GEN_8 & _GEN_10;
+  wire       _GEN_13 = _GEN_9 & _GEN_11;
+  wire       _GEN_14 = _GEN_8 & ~_GEN_10 | _GEN_9 & ~_GEN_11 | _GEN_12 & _GEN_13 & _GEN_5;
+  wire       _GEN_15 = ~_GEN_6;
+  wire       _GEN_16 = ~_GEN_7;
+  wire [2:0] _GEN_17 = (_GEN_4 < 5'h6 ? _GEN_4[2:0] : 3'h6) - {2'h0, _GEN_7 & _GEN_15};
+  wire [5:0] _GEN_18 =
+    ~(_GEN_17[2]) ? {_GEN_16, _GEN_3[2:0], 2'h0} : {4'h0, _GEN_16, _GEN_3[2]};
+  wire [5:0] _GEN_19 = ~(_GEN_17[1]) ? _GEN_18 : {2'h0, _GEN_18[5:2]};
+  wire       _GEN_20 =
+    _GEN_19[0] & _GEN_17[0] | (|(_GEN_18[1:0])) & _GEN_17[1] | (|(_GEN_3[1:0]))
+    & _GEN_17[2];
+  wire [6:0] _GEN_21 =
+    {1'h0, _GEN_15, _GEN_2[2:0], 2'h0}
+    + ({1'h0, ~(_GEN_17[0]) ? _GEN_19 : {1'h0, _GEN_19[5:1]}} ^ {7{_GEN_5}})
+    + {6'h0, _GEN_5 & ~_GEN_20};
+  wire       _GEN_22 = _GEN_21[6:3] == 4'h0;
+  wire [2:0] _GEN_23 = _GEN_22 ? {_GEN_21[2:1], 1'h1} : _GEN_21[6:4];
+  wire [1:0] _GEN_24 =
+    _GEN_23 == 3'h0
+      ? 2'h3
+      : _GEN_23 == 3'h1 ? 2'h2 : _GEN_23 == 3'h2 ? 2'h1 : {1'h0, _GEN_23 == 3'h3};
+  wire [2:0] _GEN_25 = {_GEN_22, _GEN_24};
+  wire       _GEN_26 = _GEN_25 > 3'h5;
+  wire       _GEN_27 = ~(_GEN_21[6]);
+  wire       _GEN_28 = ~(_GEN_21[5]);
+  wire [3:0] _GEN_29 = {1'h0, _GEN_22, _GEN_24};
+  wire       _GEN_30 = _GEN_29 <= _GEN_2[6:3];
+  wire       _GEN_31 = _GEN_27 & _GEN_21[5] & _GEN_6;
+  wire       _GEN_32 = {_GEN_22, _GEN_24[1]} != 2'h3;
+  wire [2:0] _GEN_33 =
+    _GEN_21[6] | _GEN_31 | _GEN_27 & _GEN_28 & _GEN_15 & _GEN_30 | _GEN_15 & _GEN_26
+      ? _GEN_25
+      : _GEN_15 & _GEN_32 & _GEN_29 >= _GEN_2[6:3] ? _GEN_2[5:3] : 3'h1;
+  wire [5:0] _GEN_34 = _GEN_33[0] ? {_GEN_21[4:0], 1'h0} : _GEN_21[5:0];
+  wire [5:0] _GEN_35 = _GEN_33[1] ? {_GEN_34[3:0], 2'h0} : _GEN_34;
+  wire [5:0] _GEN_36 = _GEN_33[2] ? {_GEN_35[1:0], 4'h0} : _GEN_35;
+  wire       _GEN_37 = _GEN_20 | _GEN_36[1] | _GEN_36[0];
+  wire [6:0] _GEN_38 =
+    {_GEN_2[6:3]
+       - (_GEN_27 & _GEN_21[5] & _GEN_15 | _GEN_27 & _GEN_28 & _GEN_6
+            ? 4'h0
+            : _GEN_21[6] | _GEN_31
+                ? 4'hF
+                : _GEN_27 & _GEN_28 & _GEN_15 & _GEN_30 & _GEN_32
+                    ? _GEN_29 - 4'h1
+                    : _GEN_2[6:3]),
+     _GEN_36[5:3]} + {6'h0, _GEN_36[2] & (_GEN_37 | ~_GEN_37 & _GEN_36[3])};
+  wire       _GEN_39 = ~_GEN_13;
+  wire       _GEN_40 = ~_GEN_12;
+  wire [6:0] _GEN_41 =
+    ~_GEN_14
+    & (_GEN_12 & _GEN_13 & ~_GEN_5 | _GEN_40 & _GEN_13 | _GEN_12 & _GEN_39
+       | (&(_GEN_38[6:3])))
+      ? 7'h78
+      : _GEN_14 ? 7'h7F : _GEN_38;
+  assign y =
+    (&(_GEN_41[6:3])) & (|(_GEN_41[2:0]))
+      ? 8'h7C
+      : {~((_GEN_14 | _GEN_26 & _GEN_38[6:3] == 4'h0 & _GEN_40 & _GEN_39)
+           & (~(_GEN_6 & _GEN_10) | ~(_GEN_7 & _GEN_11) | _GEN_2[7] != _GEN_3[7]))
+           & _GEN_2[7],
+         _GEN_41};
+endmodule
 
 module e4m3_mul_w8_l5(
   input        clk,
@@ -827,669 +912,172 @@ module e4m3_mul_w8_l5(
   assign y = pipe_82;
 endmodule
 
-module e4m3_add_w8_l4(
+module alpha_design(
   input        clk,
                reset,
-  input  [7:0] a,
-               b,
-  output [7:0] y
+  input  [7:0] a_1,
+               a_2,
+               b_1,
+               b_2,
+  output [7:0] c_1_1,
+               c_2_1,
+               c_1_2,
+               c_2_2,
+  output       valid
 );
 
-  wire [6:0] _a_6to0 = a[6:0];
-  wire [6:0] _b_6to0 = b[6:0];
-  wire [4:0] _GEN = {1'h0, b[6:3]};
-  wire [4:0] _GEN_0 = {1'h0, a[6:3]};
-  wire [4:0] _GEN_1 = ~_GEN;
-  wire       _GEN_2 = ~(_GEN_1[0]);
-  wire [4:0] _GEN_3 =
-    {_GEN_1[3] & _GEN_0[3],
-     _GEN_1[2] & _GEN_0[2],
-     _GEN_1[1] & _GEN_0[1],
-     _GEN_1[0] | _GEN_2 & _GEN_0[0],
-     _GEN_2 ^ _GEN_0[0]};
-  wire [4:0] _GEN_4 =
-    {_GEN_1[4],
-     _GEN_1[3] ^ _GEN_0[3],
-     _GEN_1[2] ^ _GEN_0[2],
-     _GEN_1[1] ^ _GEN_0[1],
-     1'h0};
-  wire [4:0] _GEN_5 = {1'h0, _GEN_3[3:0]} + {1'h0, _GEN_4[3:0]};
-  wire [1:0] _GEN_6 = {1'h0, _GEN_3[4]} + {1'h0, _GEN_4[4]};
-  wire [4:0] _GEN_7 = ~_GEN_0;
-  wire       _GEN_8 = ~(_GEN_7[0]);
-  wire [4:0] _GEN_9 =
-    {_GEN_7[3] & _GEN[3],
-     _GEN_7[2] & _GEN[2],
-     _GEN_7[1] & _GEN[1],
-     _GEN_7[0] | _GEN_8 & _GEN[0],
-     _GEN_8 ^ _GEN[0]};
-  wire [4:0] _GEN_10 =
-    {_GEN_7[4], _GEN_7[3] ^ _GEN[3], _GEN_7[2] ^ _GEN[2], _GEN_7[1] ^ _GEN[1], 1'h0};
-  wire [4:0] _GEN_11 = {1'h0, _GEN_9[3:0]} + {1'h0, _GEN_10[3:0]};
-  wire [1:0] _GEN_12 = {1'h0, _GEN_9[4]} + {1'h0, _GEN_10[4]};
-  wire       _GEN_13 = _a_6to0[6:4] == _b_6to0[6:4];
-  wire       _GEN_14 =
-    _a_6to0[6:4] > _b_6to0[6:4] | _GEN_13 & _a_6to0[3:0] > _b_6to0[3:0] | _GEN_13
-    & _a_6to0[3:0] == _b_6to0[3:0];
-  wire [7:0] _GEN_15 = _GEN_14 ? a : b;
-  wire [7:0] _GEN_16 = _GEN_14 ? b : a;
-  wire [4:0] _GEN_17 =
-    _GEN_14
-      ? {_GEN_6[0] + _GEN_5[4], _GEN_5[3:0]}
-      : {_GEN_12[0] + _GEN_11[4], _GEN_11[3:0]};
-  wire [3:0] _GEN_18 = _GEN_15[6:3];
-  wire       _GEN_19 = _GEN_15[7] ^ _GEN_16[7];
-  wire       _GEN_20 = _GEN_18 == 4'h0;
-  wire       _GEN_21 = _GEN_16[6:3] == 4'h0;
-  wire       _GEN_22 = &_GEN_18;
-  wire       _GEN_23 = &(_GEN_16[6:3]);
-  wire       _GEN_24 = _GEN_15[2:0] == 3'h0;
-  wire       _GEN_25 = _GEN_16[2:0] == 3'h0;
-  wire       _GEN_26 = _GEN_22 & _GEN_24;
-  wire       _GEN_27 = _GEN_23 & _GEN_25;
-  wire       _GEN_28 =
-    _GEN_22 & ~_GEN_24 | _GEN_23 & ~_GEN_25 | _GEN_26 & _GEN_27 & _GEN_19;
-  wire       _GEN_29 = ~_GEN_20;
-  wire       _GEN_30 = ~_GEN_21;
-  wire       _GEN_31 = _GEN_17[4] == 1'h0;
-  wire [2:0] _GEN_32 =
-    ~(_GEN_17[4] > 1'h0 | _GEN_31 & _GEN_17[3:0] > 4'h6 | _GEN_31 & _GEN_17[3:0] == 4'h6)
-      ? _GEN_17[2:0]
-      : 3'h6;
-  wire [2:0] _GEN_33 = ~{2'h0, _GEN_21 & _GEN_29};
-  wire       _GEN_34 = ~(_GEN_33[0]);
-  wire [2:0] _GEN_35 =
-    {_GEN_33[1] & _GEN_32[1], _GEN_33[0] | _GEN_34 & _GEN_32[0], _GEN_34 ^ _GEN_32[0]}
-    + {_GEN_33[2] ^ _GEN_32[2], _GEN_33[1] ^ _GEN_32[1], 1'h0};
-  reg        pipe_0;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_0 <= 1'h0;
-    else
-      pipe_0 <= |(_GEN_16[1:0]);
-  end
-  reg        pipe_1;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_1 <= 1'h0;
-    else
-      pipe_1 <= _GEN_35[2];
-  end
-  reg  [5:0] pipe_2;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_2 <= 6'h0;
-    else
-      pipe_2 <= {_GEN_30, _GEN_16[2:0], 2'h0};
-  end
-  reg  [5:0] pipe_3;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_3 <= 6'h0;
-    else
-      pipe_3 <= {4'h0, _GEN_30, _GEN_16[2]};
-  end
-  wire [5:0] _GEN_36 = ~pipe_1 ? pipe_2 : pipe_3;
-  reg        pipe_4;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_4 <= 1'h0;
-    else
-      pipe_4 <= _GEN_35[1];
-  end
-  wire [5:0] _GEN_37 = ~pipe_4 ? _GEN_36 : {2'h0, _GEN_36[5:2]};
-  reg        pipe_5;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_5 <= 1'h0;
-    else
-      pipe_5 <= _GEN_35[0];
-  end
-  wire       _GEN_38 = _GEN_37[0] & pipe_5 | (|(_GEN_36[1:0])) & pipe_4 | pipe_0 & pipe_1;
-  reg  [6:0] pipe_6;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_6 <= 7'h0;
-    else
-      pipe_6 <= {7{_GEN_19}};
-  end
-  wire [6:0] _GEN_39 = {1'h0, ~pipe_5 ? _GEN_37 : {1'h0, _GEN_37[5:1]}} ^ pipe_6;
-  wire [6:0] _GEN_40 = {1'h0, _GEN_29, _GEN_15[2:0], 2'h0};
-  reg        pipe_7;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_7 <= 1'h0;
-    else
-      pipe_7 <= _GEN_19;
-  end
-  wire [6:0] _GEN_41 = {6'h0, pipe_7 & ~_GEN_38};
-  reg        pipe_8;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_8 <= 1'h0;
-    else
-      pipe_8 <= _GEN_40[5];
-  end
-  reg        pipe_9;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_9 <= 1'h0;
-    else
-      pipe_9 <= _GEN_40[4];
-  end
-  reg        pipe_10;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_10 <= 1'h0;
-    else
-      pipe_10 <= _GEN_40[3];
-  end
-  reg        pipe_11;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_11 <= 1'h0;
-    else
-      pipe_11 <= _GEN_40[2];
-  end
-  wire [6:0] _GEN_42 =
-    {_GEN_39[6], pipe_8, pipe_9, pipe_10, pipe_11, _GEN_39[1], _GEN_39[0]};
-  wire [6:0] _GEN_43 =
-    {1'h0, _GEN_39[5], _GEN_39[4], _GEN_39[3], _GEN_39[2], 1'h0, _GEN_41[0]};
-  wire [4:0] _GEN_44 = {1'h0, _GEN_42[3:0]} + {1'h0, _GEN_43[3:0]};
-  wire [3:0] _GEN_45 = {1'h0, _GEN_42[6:4]} + {1'h0, _GEN_43[6:4]};
-  wire [6:0] _GEN_46 = {_GEN_45[2:0] + {2'h0, _GEN_44[4]}, _GEN_44[3:0]};
-  wire       _GEN_47 = _GEN_46[6:3] == 4'h0;
-  wire [2:0] _GEN_48 = _GEN_47 ? {_GEN_46[2:1], 1'h1} : _GEN_46[6:4];
-  reg        pipe_12;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_12 <= 1'h0;
-    else
-      pipe_12 <= _GEN_48 == 3'h2;
-  end
-  reg  [1:0] pipe_13;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_13 <= 2'h0;
-    else
-      pipe_13 <= {1'h0, _GEN_48 == 3'h3};
-  end
-  reg        pipe_14;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_14 <= 1'h0;
-    else
-      pipe_14 <= _GEN_48 == 3'h1;
-  end
-  reg        pipe_15;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_15 <= 1'h0;
-    else
-      pipe_15 <= _GEN_48 == 3'h0;
-  end
-  wire [1:0] _GEN_49 = pipe_15 ? 2'h3 : pipe_14 ? 2'h2 : pipe_12 ? 2'h1 : pipe_13;
-  reg        pipe_16;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_16 <= 1'h0;
-    else
-      pipe_16 <= _GEN_47;
-  end
-  wire [2:0] _GEN_50 = {pipe_16, _GEN_49};
-  wire       _GEN_51 = _GEN_50 > 3'h5;
-  reg        pipe_17;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_17 <= 1'h0;
-    else
-      pipe_17 <= _GEN_29;
-  end
-  reg        pipe_18;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_18 <= 1'h0;
-    else
-      pipe_18 <= pipe_17;
-  end
-  wire       _GEN_52 = ~(_GEN_46[6]);
-  wire       _GEN_53 = ~(_GEN_46[5]);
-  wire [3:0] _GEN_54 = {1'h0, pipe_16, _GEN_49};
-  reg  [3:0] pipe_19;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_19 <= 4'h0;
-    else
-      pipe_19 <= _GEN_18;
-  end
-  reg  [3:0] pipe_20;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_20 <= 4'h0;
-    else
-      pipe_20 <= pipe_19;
-  end
-  wire       _GEN_55 = _GEN_54 <= pipe_20;
-  reg        pipe_21;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_21 <= 1'h0;
-    else
-      pipe_21 <= _GEN_52;
-  end
-  reg        pipe_22;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_22 <= 1'h0;
-    else
-      pipe_22 <= _GEN_53;
-  end
-  reg        pipe_23;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_23 <= 1'h0;
-    else
-      pipe_23 <= _GEN_20;
-  end
-  wire       _GEN_56 = _GEN_52 & _GEN_46[5] & pipe_23;
-  reg        pipe_24;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_24 <= 1'h0;
-    else
-      pipe_24 <= _GEN_46[6];
-  end
-  reg        pipe_25;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_25 <= 1'h0;
-    else
-      pipe_25 <= _GEN_56;
-  end
-  wire       _GEN_57 = {pipe_16, _GEN_49[1]} != 2'h3;
-  reg  [2:0] pipe_26;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_26 <= 3'h0;
-    else
-      pipe_26 <= _GEN_15[5:3];
-  end
-  reg  [2:0] pipe_27;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_27 <= 3'h0;
-    else
-      pipe_27 <= pipe_26;
-  end
-  wire [2:0] _GEN_58 =
-    pipe_24 | pipe_25 | pipe_21 & pipe_22 & pipe_18 & _GEN_55 | pipe_18 & _GEN_51
-      ? _GEN_50
-      : pipe_18 & _GEN_57 & _GEN_54 >= pipe_20 ? pipe_27 : 3'h1;
-  reg  [5:0] pipe_28;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_28 <= 6'h0;
-    else
-      pipe_28 <= {_GEN_46[4:0], 1'h0};
-  end
-  reg  [5:0] pipe_29;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_29 <= 6'h0;
-    else
-      pipe_29 <= _GEN_46[5:0];
-  end
-  wire [5:0] _GEN_59 = _GEN_58[0] ? pipe_28 : pipe_29;
-  wire [5:0] _GEN_60 = _GEN_58[1] ? {_GEN_59[3:0], 2'h0} : _GEN_59;
-  wire [5:0] _GEN_61 = _GEN_58[2] ? {_GEN_60[1:0], 4'h0} : _GEN_60;
-  reg        pipe_30;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_30 <= 1'h0;
-    else
-      pipe_30 <= _GEN_38;
-  end
-  reg        pipe_31;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_31 <= 1'h0;
-    else
-      pipe_31 <= _GEN_46[6] | _GEN_56;
-  end
-  reg        pipe_32;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_32 <= 1'h0;
-    else
-      pipe_32 <= _GEN_52 & _GEN_46[5] & pipe_17 | _GEN_52 & _GEN_53 & pipe_23;
-  end
-  wire [3:0] _GEN_62 =
-    ~(pipe_32
-        ? 4'h0
-        : pipe_31
-            ? 4'hF
-            : pipe_21 & pipe_22 & pipe_18 & _GEN_55 & _GEN_57 ? _GEN_54 - 4'h1 : pipe_20);
-  wire       _GEN_63 = ~(_GEN_62[0]);
-  reg        pipe_33;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_33 <= 1'h0;
-    else
-      pipe_33 <= _GEN_18[0];
-  end
-  reg        pipe_34;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_34 <= 1'h0;
-    else
-      pipe_34 <= pipe_33;
-  end
-  reg        pipe_35;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_35 <= 1'h0;
-    else
-      pipe_35 <= _GEN_18[1];
-  end
-  reg        pipe_36;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_36 <= 1'h0;
-    else
-      pipe_36 <= pipe_35;
-  end
-  reg        pipe_37;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_37 <= 1'h0;
-    else
-      pipe_37 <= _GEN_18[2];
-  end
-  reg        pipe_38;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_38 <= 1'h0;
-    else
-      pipe_38 <= pipe_37;
-  end
-  reg        pipe_39;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_39 <= 1'h0;
-    else
-      pipe_39 <= _GEN_18[3];
-  end
-  reg        pipe_40;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_40 <= 1'h0;
-    else
-      pipe_40 <= pipe_39;
-  end
-  reg  [3:0] pipe_41;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_41 <= 4'h0;
-    else
-      pipe_41 <=
-        {_GEN_62[2] & pipe_38,
-         _GEN_62[1] & pipe_36,
-         _GEN_62[0] | _GEN_63 & pipe_34,
-         _GEN_63 ^ pipe_34};
-  end
-  reg  [3:0] pipe_42;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_42 <= 4'h0;
-    else
-      pipe_42 <= {_GEN_62[3] ^ pipe_40, _GEN_62[2] ^ pipe_38, _GEN_62[1] ^ pipe_36, 1'h0};
-  end
-  reg  [2:0] pipe_43;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_43 <= 3'h0;
-    else
-      pipe_43 <= _GEN_61[5:3];
-  end
-  wire [6:0] _GEN_64 = {pipe_41 + pipe_42, pipe_43};
-  reg        pipe_44;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_44 <= 1'h0;
-    else
-      pipe_44 <= pipe_30 | _GEN_61[1] | _GEN_61[0];
-  end
-  reg        pipe_45;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_45 <= 1'h0;
-    else
-      pipe_45 <= _GEN_61[3];
-  end
-  reg        pipe_46;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_46 <= 1'h0;
-    else
-      pipe_46 <= _GEN_61[2];
-  end
-  wire [6:0] _GEN_65 = {6'h0, pipe_46 & (pipe_44 | ~pipe_44 & pipe_45)};
-  wire [4:0] _GEN_66 = {1'h0, _GEN_64[3:0]} + {1'h0, _GEN_65[3:0]};
-  wire [3:0] _GEN_67 = {1'h0, _GEN_64[6:4]} + {1'h0, _GEN_65[6:4]};
-  wire [6:0] _GEN_68 = {_GEN_67[2:0] + {2'h0, _GEN_66[4]}, _GEN_66[3:0]};
-  wire       _GEN_69 = ~_GEN_27;
-  wire       _GEN_70 = ~_GEN_26;
-  reg        pipe_47;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_47 <= 1'h0;
-    else
-      pipe_47 <= _GEN_26 & _GEN_27 & ~_GEN_19;
-  end
-  reg        pipe_48;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_48 <= 1'h0;
-    else
-      pipe_48 <= pipe_47;
-  end
-  reg        pipe_49;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_49 <= 1'h0;
-    else
-      pipe_49 <= pipe_48;
-  end
-  reg        pipe_50;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_50 <= 1'h0;
-    else
-      pipe_50 <= _GEN_70 & _GEN_27;
-  end
-  reg        pipe_51;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_51 <= 1'h0;
-    else
-      pipe_51 <= pipe_50;
-  end
-  reg        pipe_52;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_52 <= 1'h0;
-    else
-      pipe_52 <= pipe_51;
-  end
-  reg        pipe_53;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_53 <= 1'h0;
-    else
-      pipe_53 <= _GEN_26 & _GEN_69;
-  end
-  reg        pipe_54;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_54 <= 1'h0;
-    else
-      pipe_54 <= pipe_53;
-  end
-  reg        pipe_55;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_55 <= 1'h0;
-    else
-      pipe_55 <= pipe_54;
-  end
-  reg        pipe_56;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_56 <= 1'h0;
-    else
-      pipe_56 <= ~_GEN_28;
-  end
-  reg        pipe_57;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_57 <= 1'h0;
-    else
-      pipe_57 <= pipe_56;
-  end
-  reg        pipe_58;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_58 <= 1'h0;
-    else
-      pipe_58 <= pipe_57;
-  end
-  reg        pipe_59;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_59 <= 1'h0;
-    else
-      pipe_59 <= _GEN_28;
-  end
-  reg        pipe_60;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_60 <= 1'h0;
-    else
-      pipe_60 <= pipe_59;
-  end
-  reg        pipe_61;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_61 <= 1'h0;
-    else
-      pipe_61 <= pipe_60;
-  end
-  wire [6:0] _GEN_71 =
-    pipe_58 & (pipe_49 | pipe_52 | pipe_55 | (&(_GEN_68[6:3])))
-      ? 7'h78
-      : pipe_61 ? 7'h7F : _GEN_68;
-  reg        pipe_62;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_62 <= 1'h0;
-    else
-      pipe_62 <= _GEN_51;
-  end
-  reg        pipe_63;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_63 <= 1'h0;
-    else
-      pipe_63 <= _GEN_70;
-  end
-  reg        pipe_64;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_64 <= 1'h0;
-    else
-      pipe_64 <= pipe_63;
-  end
-  reg        pipe_65;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_65 <= 1'h0;
-    else
-      pipe_65 <= pipe_64;
-  end
-  reg        pipe_66;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_66 <= 1'h0;
-    else
-      pipe_66 <= _GEN_69;
-  end
-  reg        pipe_67;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_67 <= 1'h0;
-    else
-      pipe_67 <= pipe_66;
-  end
-  reg        pipe_68;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_68 <= 1'h0;
-    else
-      pipe_68 <= pipe_67;
-  end
-  reg        pipe_69;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_69 <= 1'h0;
-    else
-      pipe_69 <= ~(_GEN_20 & _GEN_24) | ~(_GEN_21 & _GEN_25) | _GEN_15[7] != _GEN_16[7];
-  end
-  reg        pipe_70;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_70 <= 1'h0;
-    else
-      pipe_70 <= pipe_69;
-  end
-  reg        pipe_71;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_71 <= 1'h0;
-    else
-      pipe_71 <= pipe_70;
-  end
-  reg        pipe_72;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_72 <= 1'h0;
-    else
-      pipe_72 <= _GEN_15[7];
-  end
-  reg        pipe_73;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_73 <= 1'h0;
-    else
-      pipe_73 <= pipe_72;
-  end
-  reg        pipe_74;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_74 <= 1'h0;
-    else
-      pipe_74 <= pipe_73;
-  end
-  reg  [7:0] pipe_75;
-  always_ff @(posedge clk) begin
-    if (reset)
-      pipe_75 <= 8'h0;
-    else
-      pipe_75 <=
-        (&(_GEN_71[6:3])) & (|(_GEN_71[2:0]))
-          ? 8'h7C
-          : {~((pipe_61 | pipe_62 & _GEN_68[6:3] == 4'h0 & pipe_65 & pipe_68) & pipe_71)
-               & pipe_74,
-             _GEN_71};
-  end
-  assign y = pipe_75;
+  wire [7:0] _GEN;
+  wire [7:0] _GEN_0;
+  wire [7:0] _GEN_1;
+  wire [7:0] _GEN_2;
+  wire [7:0] _GEN_3;
+  wire [7:0] _GEN_4;
+  wire [7:0] _GEN_5;
+  wire [7:0] _GEN_6;
+  wire [7:0] _GEN_7;
+  wire [7:0] _GEN_8;
+  wire [7:0] _GEN_9;
+  wire [7:0] _GEN_10;
+  wire [7:0] _GEN_11;
+  wire [7:0] _GEN_12;
+  wire [7:0] _GEN_13;
+  wire [7:0] _GEN_14;
+  wire [7:0] _GEN_15;
+  wire [7:0] _GEN_16;
+  wire [7:0] _GEN_17;
+  wire [7:0] _GEN_18;
+  wire [3:0] _GEN_19;
+  wire [7:0] _v_acc_2_2_y;
+  wire [7:0] _v_acc_2_1_y;
+  wire [7:0] _v_acc_1_2_y;
+  wire [7:0] _v_acc_1_1_y;
+  wire [7:0] _v_add_2_2_y;
+  wire [7:0] _v_add_2_1_y;
+  wire [7:0] _v_add_1_2_y;
+  wire [7:0] _v_add_1_1_y;
+  reg  [3:0] time_0;
+  always_ff @(posedge clk) begin
+    if (reset)
+      time_0 <= 4'h1;
+    else
+      time_0 <= _GEN_19;
+  end
+  assign _GEN_19 = time_0 == 4'h8 ? time_0 : time_0 + 4'h1;
+  wire       _GEN_20 = time_0 >= 4'h5 & time_0 <= 4'h7;
+  wire       _GEN_21 = time_0 == 4'h5;
+  wire [7:0] _GEN_22 = _GEN_20 ? (_GEN_21 ? 8'h0 : _GEN_18) : 8'h0;
+  wire [7:0] _GEN_23 = _GEN_20 ? (_GEN_21 ? 8'h0 : _GEN_17) : 8'h0;
+  wire [7:0] _GEN_24 = _GEN_20 ? (_GEN_21 ? 8'h0 : _GEN_16) : 8'h0;
+  wire [7:0] _GEN_25 = _GEN_20 ? (_GEN_21 ? 8'h0 : _GEN_15) : 8'h0;
+  wire       _GEN_26 = time_0 >= 4'h6 & time_0 <= 4'h7;
+  e4m3_add_w8_l0 v_add_1_1 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_14),
+    .b     (_GEN_10),
+    .y     (_v_add_1_1_y)
+  );
+  assign _GEN_18 = _GEN_26 ? _v_add_1_1_y : 8'h0;
+  e4m3_add_w8_l0 v_add_1_2 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_13),
+    .b     (_GEN_9),
+    .y     (_v_add_1_2_y)
+  );
+  assign _GEN_17 = _GEN_26 ? _v_add_1_2_y : 8'h0;
+  e4m3_add_w8_l0 v_add_2_1 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_12),
+    .b     (_GEN_8),
+    .y     (_v_add_2_1_y)
+  );
+  assign _GEN_16 = _GEN_26 ? _v_add_2_1_y : 8'h0;
+  e4m3_add_w8_l0 v_add_2_2 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_11),
+    .b     (_GEN_7),
+    .y     (_v_add_2_2_y)
+  );
+  assign _GEN_15 = _GEN_26 ? _v_add_2_2_y : 8'h0;
+  reg  [7:0] n24;
+  always_ff @(posedge clk) begin
+    if (reset)
+      n24 <= 8'h0;
+    else
+      n24 <= _GEN_22;
+  end
+  assign _GEN_14 = _GEN_26 ? n24 : 8'h0;
+  reg  [7:0] n25;
+  always_ff @(posedge clk) begin
+    if (reset)
+      n25 <= 8'h0;
+    else
+      n25 <= _GEN_23;
+  end
+  assign _GEN_13 = _GEN_26 ? n25 : 8'h0;
+  reg  [7:0] n26;
+  always_ff @(posedge clk) begin
+    if (reset)
+      n26 <= 8'h0;
+    else
+      n26 <= _GEN_24;
+  end
+  assign _GEN_12 = _GEN_26 ? n26 : 8'h0;
+  reg  [7:0] n27;
+  always_ff @(posedge clk) begin
+    if (reset)
+      n27 <= 8'h0;
+    else
+      n27 <= _GEN_25;
+  end
+  assign _GEN_11 = _GEN_26 ? n27 : 8'h0;
+  e4m3_mul_w8_l5 v_acc_1_1 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_6),
+    .b     (_GEN_2),
+    .y     (_v_acc_1_1_y)
+  );
+  assign _GEN_10 = _GEN_26 ? _v_acc_1_1_y : 8'h0;
+  e4m3_mul_w8_l5 v_acc_1_2 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_5),
+    .b     (_GEN_1),
+    .y     (_v_acc_1_2_y)
+  );
+  assign _GEN_9 = _GEN_26 ? _v_acc_1_2_y : 8'h0;
+  e4m3_mul_w8_l5 v_acc_2_1 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_4),
+    .b     (_GEN_0),
+    .y     (_v_acc_2_1_y)
+  );
+  assign _GEN_8 = _GEN_26 ? _v_acc_2_1_y : 8'h0;
+  e4m3_mul_w8_l5 v_acc_2_2 (
+    .clk   (clk),
+    .reset (reset),
+    .a     (_GEN_3),
+    .b     (_GEN),
+    .y     (_v_acc_2_2_y)
+  );
+  assign _GEN_7 = _GEN_26 ? _v_acc_2_2_y : 8'h0;
+  wire       _GEN_27 = time_0 >= 4'h1 & time_0 <= 4'h2;
+  assign _GEN_6 = _GEN_27 ? a_1 : 8'h0;
+  assign _GEN_5 = _GEN_27 ? a_2 : 8'h0;
+  assign _GEN_4 = _GEN_27 ? a_1 : 8'h0;
+  assign _GEN_3 = _GEN_27 ? a_2 : 8'h0;
+  assign _GEN_2 = _GEN_27 ? b_1 : 8'h0;
+  assign _GEN_1 = _GEN_27 ? b_1 : 8'h0;
+  assign _GEN_0 = _GEN_27 ? b_2 : 8'h0;
+  assign _GEN = _GEN_27 ? b_2 : 8'h0;
+  assign c_1_1 = _GEN_22;
+  assign c_2_1 = _GEN_23;
+  assign c_1_2 = _GEN_24;
+  assign c_2_2 = _GEN_25;
+  assign valid = ~reset & time_0 == 4'h7;
 endmodule

@@ -6,7 +6,7 @@ module multiplier_tb;
     reg [15:0] expected [0:65535];
     integer sample, pair;
     e4m3_mul_w8_l5 mul(.clk(clk), .reset(reset), .a(a), .b(b), .y(product));
-    e4m3_add_w8_l4 add(.clk(clk), .reset(reset), .a(a), .b(b), .y(sum));
+    e4m3_add_w8_l0 add(.clk(clk), .reset(reset), .a(a), .b(b), .y(sum));
     always #5 clk = ~clk;
     initial begin
         $readmemh("sim_build/expected.hex", expected);
@@ -16,8 +16,8 @@ module multiplier_tb;
             // An odd multiplier permutes all pairs and changes both inputs.
             {a, b} = (sample * 40503) & 16'hffff;
             @(negedge clk);
-            if (sample >= 3 && sample < 65536 + 3) begin
-                pair = ((sample - 3) * 40503) & 16'hffff;
+            if (sample < 65536) begin
+                pair = (sample * 40503) & 16'hffff;
                 if (sum !== expected[pair][7:0])
                     $fatal(1, "add(%04h): got %h, expected %h", pair, sum, expected[pair][7:0]);
             end

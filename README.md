@@ -1,10 +1,10 @@
-# FP8 matrix multiplication on SKY130
+# MMAlpha Design02 on SKY130
 
-The current chip computes C = A × B for two 2×2 matrices using one shared FP8 E4M3 multiplier and one shared adder. Its physical footprint is 1×2 Tiny Tapeout tiles.
+This chip implements the paper’s 2×2 FP8 matrix-multiplication array in a four-tile Tiny Tapeout footprint. It uses the RTL generated from Patrice Quinton’s MMAlpha Design02 schedule with E4M3 arithmetic.
 
-The MMAlpha array in the paper has four processing elements, each with its own multiplier and accumulator. This implementation replaces those four PEs with a single arithmetic pipeline and a controller that processes C11, C12, C21 and C22 in sequence. The change reduces area and changes the array architecture.
+There are four processing elements, one for each entry of C = A × B. Each PE has its own five-stage HAriCo multiplier, combinational FP8 adder and accumulator register. Row i receives Aik and column j receives Bkj on two successive clocks. The four PEs compute C11, C12, C21 and C22 concurrently.
 
-The multiplier has five stages and the adder has four. The controller feeds the two products for each matrix entry on consecutive clocks. All four entries are ready to read **17 rising edges after the eighth input byte**.
+The byte interface loads eight input values and captures four result values. READY and VALID rise **seven clocks after the eighth input byte**. The exported array and the original byte wrapper are preserved, with source hashes recorded in the [verification record](test/verification.json).
 
 ## What the chip computes
 
@@ -24,8 +24,8 @@ Multiply A = [[1, 2], [3, 4]] by B = [[5, 6], [7, 8]]. Everything in the table b
 
 1. Select `tt_um_mmalpha`, stop the clock and leave the input DIP switches off. Set the host UIO output-enable mask to `0x07`. Hold reset low and WRITE (UIO0) low through one rising edge, then release reset. READY (UIO6) should be high.
 2. With READY high, put each byte on UI[7:0] and pulse the clock with WRITE high. WRITE low pauses a partial frame.
-3. After the eighth write, lower WRITE. READY and VALID are low. Pulse 17 clocks. On that last rising edge READY and VALID (UIO7) both go high.
-4. Select 0, 1, 2, 3 on UIO[2:1] and read UO[7:0] each time. Expect **5A, 5B, 63, 64**, which decode to **20, 22, 44, 48**. Reading needs no clock. The next accepted write clears VALID. With WRITE held high, frames start 25 clocks apart.
+3. After the eighth write, lower WRITE. READY and VALID are low. Pulse seven clocks. On that last rising edge READY and VALID (UIO7) both go high.
+4. Select 0, 1, 2, 3 on UIO[2:1] and read UO[7:0] each time. Expect **5A, 5B, 63, 64**, which decode to **20, 22, 44, 48**. Reading needs no clock. The next accepted write clears VALID. With WRITE held high, frames start 15 clocks apart.
 
 With the matching chip and shuttle firmware, the same test runs over USB along with six others. The script single-steps the clock and checks both status pins as well as the four result bytes.
 
@@ -36,7 +36,7 @@ mpremote run board/bringup.py
 
 ## Gate-level waveforms
 
-Each trace starts with the first input byte on UI[7:0]. Read the blue hex values at rising CLK edges while WRITE and READY are high. The eighth write starts the 17-clock wait. Once VALID rises, SELECT (UIO[2:1]) chooses which entry of C appears on UO[7:0]. The testbench stops the clock for these reads.
+Each trace starts with the first input byte on UI[7:0]. Read the blue hex values at rising CLK edges while WRITE and READY are high. The eighth write starts the seven-clock wait. Once VALID rises, SELECT (UIO[2:1]) chooses which entry of C appears on UO[7:0]. The testbench stops the clock for these reads.
 
 ### Identity matrix
 
@@ -54,16 +54,20 @@ Both captures use the routed SKY130 netlist with unit-delay cell models. [Downlo
 
 ## The SKY130 layout
 
-The tile measures **161.00 × 225.76 µm** (1×2). The routed design uses **20,493.4 µm²** of standard cells. The board target is **50 MHz**. Timing checks on the extracted layout used 4 ns input and output delay budgets at both 50 and 80 MHz. These are pre-silicon results.
+The footprint is **334.88 × 225.76 µm** (2×2 Tiny Tapeout tiles). The declared clock is **40 MHz**, with 4 ns input and output delay budgets.
 
-| Clock | Worst setup slack over nine corners | Worst hold slack over nine corners |
-|---|---:|---:|
-| 50 MHz | +8.148 ns | +0.108 ns |
-| 80 MHz | +0.648 ns | +0.108 ns |
+The unchanged Design02 FP8 array exceeded the available cell area in a 1×2 footprint. Placement reported 143.5% utilization. Four tiles provide room for the original array and the buffers needed for electrical and timing closure.
 
-The final layout has zero slew, capacitance and fanout violations. It passed detailed-route and Magic DRC, LVS, antenna checks and all 17 Tiny Tapeout prechecks.
+| Final routed design | Result |
+|---|---|
+| Standard-cell area | 55,536 µm² |
+| Worst setup slack at 40 MHz | +3.147 ns |
+| Worst hold slack | +0.102 ns |
+| Timing corners | 9 passing |
+| Slew, capacitance and fanout violations | 0 |
+| Routing DRC, Magic DRC, LVS and antenna violations | 0 |
 
-[Explore the routed layout](https://bynaryman.github.io/ttsky26e-mmalpha/) · [Per-corner reports and layout hashes](test/verification.json)
+[Explore the routed layout](https://bynaryman.github.io/ttsky26e-mmalpha/) · [Verification results](test/verification.json)
 
 ## Running the tests
 

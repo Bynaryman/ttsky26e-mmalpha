@@ -1,5 +1,5 @@
 {
-  "scope": "Local SKY26e 1x2 FP8 E4M3 tile verification. Fabricated silicon measurements are pending.",
+  "scope": "Local SKY26e 2x2-tile paper Design02 FP8 E4M3 array verification. Fabricated silicon measurements are pending.",
   "hardening": {
     "flow": "LibreLane 3.0.14",
     "pdk": "sky130A",
@@ -8,23 +8,27 @@
     "precheck_open_pdks": "0536d02d875c8f67dd7cca3902ac457e62f20005",
     "tt_support_tools": "7d2d2ef5261eb1df16d0bc342834d48a8a276881"
   },
-  "arithmetic_sources": {
-    "multiplier": {
-      "design": "IMPACT Design02, e4m3_mul_w8_l5",
-      "circt": "f3dc563e7",
-      "source_design_sv_sha256": "4df671a39e6ec4d6cb5a90d54141de2928e5882b8774bf01f889f186e82850fb"
-    },
-    "adder": {
-      "design": "E4M3 fp_add, legacy/c4",
-      "circt": "f3dc563e7",
-      "source_arithmetic_sv_sha256": "f3635df8a2b589695437976c72672573559f37db248d6a24e59529c137a576de"
-    }
+  "paper_architecture": {
+    "paper": "IMPACT Design02 E4M3",
+    "source_sv_sha256": "4df671a39e6ec4d6cb5a90d54141de2928e5882b8774bf01f889f186e82850fb",
+    "repository_sv_sha256": "a804a080094aa9e28a62f4d0bfc804995655690008db7a996ffbdb93baffd0e6",
+    "only_comment_changes": true,
+    "wrapper_sha256": "5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0",
+    "multipliers": 4,
+    "combinational_adders": 4,
+    "feedback_registers": 4,
+    "output_cycle": 7
+  },
+  "paper_cycle_data_checks": 2831,
+  "two_tile_attempt": {
+    "placed_utilization_percent": 143.547,
+    "result": "global placement failed"
   },
   "sha256": {
-    "array.sv": "ad28c604bf1ccf036997a223b553c4eb9d5421a4920fdc4b4165133d91f4ff72",
-    "project.v": "f6024fe0cf6b9a93d33071c4459948da1703eba0b1d39d6830e1a49998a4931e",
-    "tt_um_mmalpha.gds": "1106012385ccc06bd6d088d4b3561f8ce1eec89052d4b601654f750242cf764c",
-    "tt_um_mmalpha.pnl.v": "81bb5f222c2dd4865d9ff9be2e1a353d369083b7b250a5346e5082b22d4e98b4"
+    "array.sv": "a804a080094aa9e28a62f4d0bfc804995655690008db7a996ffbdb93baffd0e6",
+    "project.v": "5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0",
+    "tt_um_mmalpha.gds": "b7f73430e1b867a47a679c5045b16fc5e898219f025df293d8c6a33c4f6d0592",
+    "tt_um_mmalpha.pnl.v": "451ca5a84c642d293b4de82b3d5e95598e4a6aaed90ede04609f8cf8874be8d3"
   },
   "rtl_pass": [
     "demo_board_known_answers",
@@ -37,6 +41,9 @@
     "random_frames_and_write_stalls",
     "reset_and_deselection_recovery",
     "continuous_writes"
+  ],
+  "gate_waveforms_pass": [
+    "identity_and_seeded_random"
   ],
   "exhaustive_pairs_pass": {
     "multiply": 65536,
@@ -62,8 +69,8 @@
     "Verilog syntax check"
   ],
   "route_metrics": {
-    "design__die__bbox": "0.0 0.0 161.0 225.76",
-    "design__instance__area__stdcell": 20493.4,
+    "design__die__bbox": "0.0 0.0 334.88 225.76",
+    "design__instance__area__stdcell": 55535.8,
     "route__drc_errors": 0,
     "magic__drc_error__count": 0,
     "design__lvs_error__count": 0,
@@ -73,80 +80,42 @@
     "design__max_cap_violation__count": 0
   },
   "extracted_slack_by_period_ns": {
-    "20.0": {
+    "25.0": {
       "max_ff_n40C_1v95": {
-        "setup_ns": 10.565298,
-        "hold_ns": 0.109349
+        "setup_ns": 15.773285,
+        "hold_ns": 0.101591
       },
       "max_ss_100C_1v60": {
-        "setup_ns": 8.147888,
-        "hold_ns": 0.850104
+        "setup_ns": 3.147314,
+        "hold_ns": 0.805671
       },
       "max_tt_025C_1v80": {
-        "setup_ns": 9.857418,
-        "hold_ns": 0.311114
+        "setup_ns": 13.448833,
+        "hold_ns": 0.303346
       },
       "min_ff_n40C_1v95": {
-        "setup_ns": 10.609787,
-        "hold_ns": 0.107824
+        "setup_ns": 15.826464,
+        "hold_ns": 0.102762
       },
       "min_ss_100C_1v60": {
-        "setup_ns": 8.261971,
-        "hold_ns": 0.83674
+        "setup_ns": 3.4566,
+        "hold_ns": 0.79705
       },
       "min_tt_025C_1v80": {
-        "setup_ns": 9.921518,
-        "hold_ns": 0.304097
+        "setup_ns": 13.644758,
+        "hold_ns": 0.298711
       },
       "nom_ff_n40C_1v95": {
-        "setup_ns": 10.587749,
-        "hold_ns": 0.108191
+        "setup_ns": 15.799414,
+        "hold_ns": 0.102134
       },
       "nom_ss_100C_1v60": {
-        "setup_ns": 8.203721,
-        "hold_ns": 0.843329
+        "setup_ns": 3.312397,
+        "hold_ns": 0.801283
       },
       "nom_tt_025C_1v80": {
-        "setup_ns": 9.888871,
-        "hold_ns": 0.307807
-      }
-    },
-    "12.5": {
-      "max_ff_n40C_1v95": {
-        "setup_ns": 3.065297,
-        "hold_ns": 0.109349
-      },
-      "max_ss_100C_1v60": {
-        "setup_ns": 0.647887,
-        "hold_ns": 0.850104
-      },
-      "max_tt_025C_1v80": {
-        "setup_ns": 2.357417,
-        "hold_ns": 0.311114
-      },
-      "min_ff_n40C_1v95": {
-        "setup_ns": 3.109787,
-        "hold_ns": 0.107824
-      },
-      "min_ss_100C_1v60": {
-        "setup_ns": 0.76197,
-        "hold_ns": 0.83674
-      },
-      "min_tt_025C_1v80": {
-        "setup_ns": 2.421517,
-        "hold_ns": 0.304097
-      },
-      "nom_ff_n40C_1v95": {
-        "setup_ns": 3.087748,
-        "hold_ns": 0.108191
-      },
-      "nom_ss_100C_1v60": {
-        "setup_ns": 0.70372,
-        "hold_ns": 0.843329
-      },
-      "nom_tt_025C_1v80": {
-        "setup_ns": 2.38887,
-        "hold_ns": 0.307807
+        "setup_ns": 13.548982,
+        "hold_ns": 0.301027
       }
     }
   }

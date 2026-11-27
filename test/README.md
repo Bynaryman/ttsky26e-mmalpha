@@ -13,10 +13,10 @@ make -C test operators
 
 | Test | What it checks |
 |---|---|
-| Exhaustive operators | All 65,536 pairs enter each pipeline, one per clock. The reference uses exact integer arithmetic and rounds to the nearest representable magnitude. Every addition and multiplication must match bit for bit, including signed zero and NaN. |
+| Exhaustive operators | All 65,536 pairs exercise the five-stage multiplier and the combinational adder, one pair per clock. The reference uses exact integer arithmetic and rounds to the nearest representable magnitude. Every addition and multiplication must match bit for bit, including signed zero and NaN. |
 | Demo board vectors | Seven hard-coded answers cover row and column order, rounding, cancellation, underflow, overflow, infinities and NaNs. The board script also checks READY and VALID timing. |
 | Random matrices | 256 pairs of matrices are compared with the reference. The host inserts random write stalls, writes while busy and reads the results repeatedly and out of order. |
-| Reset and deselection | Each control interrupts a frame at all 26 boundaries, from before the first byte to the completed result. After each interruption a fresh matrix with four distinct answers must pass. |
+| Reset and deselection | Each control interrupts a frame at all 16 boundaries, from before the first byte to the completed result. After each interruption a fresh matrix with four distinct answers must pass. |
 | Continuous writes | 32 frames follow each other at the earliest allowed edge with WRITE held high. All four outputs are checked before the next write. |
 
 The four pin tests also run on the powered gate netlist. Download the GDS workflow’s `tt_submission` artifact and extract it into `tt_submission/`. Set `PDK_ROOT` to the parent of `sky130A`, using the revision in the artifact’s `pdk.json`.
@@ -41,7 +41,9 @@ python3 test/check_layout.py runs/wokwi/final/metrics.json
 PDK_ROOT=/path/containing/sky130A test/postroute.sh runs/wokwi
 ```
 
-The layout check requires the 1×2 die dimensions, zero electrical and physical violations, and passing setup and hold across nine corners. The separate OpenSTA run uses the extracted parasitics and keeps the shuttle's 4 ns I/O budgets at both 50 and 80 MHz. It writes eighteen reports in the run's `timing-check/` directory. [Tiny Tapeout local build guide](https://tinytapeout.com/guides/local-hardening/)
+Routing uses a 20 ns clock target and a 0.50 ns transition target to leave margin for extraction. Signoff uses a 25 ns clock and the shuttle flow’s 0.75 ns transition limit.
+
+The layout check requires the 2×2 die dimensions, zero electrical and physical violations, and passing setup and hold across nine corners. The separate OpenSTA run uses the extracted parasitics and keeps the shuttle's 4 ns I/O budgets at 40 MHz. It writes nine reports in the run's `timing-check/` directory. [Tiny Tapeout local build guide](https://tinytapeout.com/guides/local-hardening/)
 
 ## Capture the README waveforms
 
@@ -54,4 +56,4 @@ fst2vcd test/tb.fst > test/sim_build/matrices.vcd
 gtkwave test/sim_build/matrices.vcd test/tb.gtkw
 ```
 
-The plots start at the first write of each transaction, at 0.20 µs and 3.50 µs in the full VCD. The host drives WRITE on UIO0 and SELECT on UIO[2:1]. The chip drives READY on UIO6 and VALID on UIO7.
+The plots start at the first write of each transaction, at 0.20 µs and 2.50 µs in the full VCD. The host drives WRITE on UIO0 and SELECT on UIO[2:1]. The chip drives READY on UIO6 and VALID on UIO7.

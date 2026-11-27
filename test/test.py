@@ -56,7 +56,7 @@ async def transaction(dut, a, b, rng):
         dut.uio_in.value = 1 | (rng.randrange(128) << 1)
         await pulse(dut)
 
-    for _ in range(17):
+    for _ in range(7):
         await pins(dut, 0, 0)
         # Attempts to load another frame while busy must be ignored.
         dut.ui_in.value = rng.randrange(256)
@@ -112,7 +112,7 @@ async def reset_and_deselection_recovery(dut):
     await reset(dut)
     rng = random.Random(27)
     for abort in (dut.rst_n, dut.ena):
-        for edge_count in range(26):
+        for edge_count in range(16):
             for i in range(edge_count):
                 dut.ui_in.value = 0xff
                 dut.uio_in.value = int(i < 8)
@@ -137,7 +137,7 @@ async def continuous_writes(dut):
             dut.uio_in.value = 1
             dut.ui_in.value = byte
             await pulse(dut)
-        for _ in range(17):
+        for _ in range(7):
             await pins(dut, 0, 0)
             await pulse(dut)
         for index, byte in enumerate(matrix(a, b)):
