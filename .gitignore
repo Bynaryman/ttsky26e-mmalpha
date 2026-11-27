@@ -11,3 +11,8 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+/board/__pycache__/
+/.venv/
+/tt/
+/docs/doc.typ
+/datasheet.pdf

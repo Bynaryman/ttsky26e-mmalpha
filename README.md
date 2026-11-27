@@ -1,42 +1,80 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# MMAlpha 2×2 matrix multiplier for SKY130
 
-# Tiny Tapeout Verilog Project Template
+This is Design02 from Louis Ledoux and Patrice Quinton’s IMPACT manuscript *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*. The chip computes one 2×2 byte matrix product per transaction. Four processing elements fit in a **1×2 Tiny Tapeout footprint** measuring 161.00 × 225.76 µm. The SKY26e top module is `tt_um_mmalpha` and the declared clock is **50 MHz**.
 
-- [Read the documentation for project](docs/info.md)
+## What is on the chip
 
-## What is Tiny Tapeout?
+MMAlpha assigns output Cij to processor (j, i). In two successive clocks, row i receives Aik and column j receives Bkj for k = 1, 2. The generated HAriCo multiplier accepts a new operand pair each clock and splits its logic across five stages. The adder and local feedback register accumulate both products modulo 256. CIRCT emitted the array in [src/array.sv](src/array.sv). The [Tiny Tapeout wrapper](src/project.v) stores eight input bytes and captures four output bytes.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+The first operand pair enters at Alpha time 1, the second at time 2, and the core result is valid at time 7. At the external pins, count **seven rising edges after the eighth byte is accepted**. On that seventh edge the wrapper captures all four results and raises VALID. The next clock can accept the first byte of another frame. With continuous writes, successive frames start 15 clocks apart.
 
-To learn more and get started, visit https://tinytapeout.com.
+### The comparison in the article
 
-## Set up your Verilog project
+Both layouts below use the same byte interface and were routed at 50 MHz. The 80 MHz numbers are extracted static timing on those fixed layouts, across three interconnect and three process corners with the original 4 ns I/O budgets. Silicon frequency measurements are pending.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+| Paper result | Design01 | Design02 (the RTL in this repository) |
+|---|---:|---:|
+| Multiplier latency | 1 clock | 5 clocks |
+| Alpha output time for two input pairs | 3 | 7 |
+| Standard-cell area | 16,587 µm² | 26,773 µm² |
+| Worst setup slack at 50 MHz | +6.560 ns | +7.669 ns |
+| Worst setup slack at 80 MHz | −0.940 ns | +0.169 ns |
+| Worst hold slack at 80 MHz | +0.107 ns | +0.102 ns |
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+The one-stage core produces an isolated result in 40 ns at 50 MHz. The five-stage core takes 75 ns at 80 MHz from the first operand pair to its result, before interface overhead. Design02 was selected to demonstrate the pipelined arithmetic binding. The article’s 200 MHz result concerns the bare cores in ASAP7.
 
-## Enable GitHub actions to build the results page
+<img src="docs/design02-paper-route.png" width="390" alt="Routed paper layout with four processing elements labelled by matrix output and the enable-to-result path highlighted">
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+The article’s figure locates the four processing elements by output. The highlighted path runs from tile enable to the register capturing bit 1 of C12.
 
-## Resources
+## First matrix on the board
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+Select `tt_um_mmalpha` on the matching shuttle. Set the input DIP switches off, stop the automatic clock and set the **host** bidirectional output-enable mask to `0x07`. Reset low through a rising edge, release reset, and check READY high and VALID low. The ASIC drives only bits 6 and 7 when selected and out of reset. Its output-enable mask is `0xc0`.
 
-## What next?
+| Pin | Direction at ASIC | Use |
+|---|---|---|
+| UI[7:0] | Input | One matrix byte per accepted write |
+| UIO0 | Input | WRITE, sampled on a rising edge while READY is high |
+| UIO[2:1] | Input | Result selector 0, 1, 2, 3 for C11, C12, C21, C22 |
+| UIO[5:3] | Unused | Leave undriven |
+| UIO6 | Output | READY, the next rising edge can accept a byte |
+| UIO7 | Output | VALID, all four result bytes are available |
+| UO[7:0] | Output | Selected result byte, or zero while invalid |
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+For **A = [[1, 2], [3, 4]]** and **B = [[5, 6], [7, 8]]**, send the bytes below in decimal. Each column represents one accepted write.
+
+| A11 | A21 | B11 | B12 | A12 | A22 | B21 | B22 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3 | 5 | 6 | 2 | 4 | 7 | 8 |
+
+Lower WRITE and pulse seven clocks. Both status bits should now be high. Set UIO[2:1] to 0, 1, 2, 3 in turn. Read **19, 22, 43, 50**. Reads require no clock. The result stays valid until the first accepted byte of the next frame. Keeping WRITE high across an idle READY edge starts another frame.
+
+### Run five known answers over USB
+
+With firmware that lists the project and the matching ASIC board connected over USB, run the following from the repository root. The script selects the project, stops the automatic clock and single-steps the transactions. It reports the first incorrect status, cycle or result and releases the host bidirectional pins when finished. [Tiny Tapeout demo board guide](https://tinytapeout.com/guides/get-started-demoboard/)
+
+```sh
+python -m pip install mpremote
+mpremote run board/bringup.py
+```
+
+| Board test | Expected output bytes (decimal, row-major) |
+|---|---|
+| Zero times a nonzero matrix | 0, 0, 0, 0 |
+| Identity times a matrix with distinct bytes | 18, 52, 86, 120 |
+| Asymmetric operands | 19, 22, 43, 50 |
+| Swap rows with high-bit data | 2, 255, 128, 1 |
+| All input bytes equal to 255 | 2, 2, 2, 2 |
+
+## Verification
+
+The [test instructions](test/README.md) cover RTL simulation, exhaustive arithmetic, powered gate-level simulation and the SKY26e build. The [shuttle datasheet](docs/info.md) describes the transaction without requiring Python. The board script’s pin transactions run in both RTL and gate simulation. Physical board bring-up requires fabricated silicon.
+
+A local rebuild of the article route reproduced its 26,773.2 µm² standard-cell area and its worst setup/hold slack of +7.668860/+0.101554 ns at 50 MHz and +0.168860/+0.101554 ns at 80 MHz. It passed LVS and all 17 Tiny Tapeout prechecks. The extracted electrical report counted 427 transition, 30 fanout and 2 capacitance violations in the worst corner. These are independent of setup/hold and layout-rule checks.
+
+The source SHA-256 values below identify the RTL used for manuscript result C30.
+
+```text
+6f3acbefdbe848b024f8180f402260163fcc9d3d5a36c5bb82233e22aa8e6d65  src/array.sv
+5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0  src/project.v
+```

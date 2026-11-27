@@ -1,27 +1,54 @@
-/*
- * Copyright (c) 2024 Your Name
- * SPDX-License-Identifier: Apache-2.0
- */
-
 `default_nettype none
-
-module tt_um_example (
-    input  wire [7:0] ui_in,    // Dedicated inputs
-    output wire [7:0] uo_out,   // Dedicated outputs
-    input  wire [7:0] uio_in,   // IOs: Input path
-    output wire [7:0] uio_out,  // IOs: Output path
-    output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
-    input  wire       ena,      // always 1 when the design is powered, so you can ignore it
-    input  wire       clk,      // clock
-    input  wire       rst_n     // reset_n - low to reset
+module tt_um_mmalpha(
+    input wire [7:0] ui_in, output wire [7:0] uo_out,
+    input wire [7:0] uio_in, output wire [7:0] uio_out,
+    output wire [7:0] uio_oe, input wire ena, clk, rst_n
 );
-
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
-
-  // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
-
+    localparam LOAD=2'd0, FIRST=2'd1, SECOND=2'd2, DRAIN=2'd3;
+    reg [1:0] phase;
+    reg [2:0] index;
+    reg [7:0] frame[0:7];
+    reg [7:0] result[0:3];
+    reg ready_result;
+    wire transfer = uio_in[0] && phase == LOAD && ena && rst_n;
+    wire second_pair = phase == SECOND;
+    wire [7:0] c11, c12, c21, c22;
+    wire valid;
+    alpha_design array_core(
+        .clk(clk), .reset(!rst_n || !ena || phase == LOAD),
+        .a_1(second_pair ? frame[4] : frame[0]),
+        .a_2(second_pair ? frame[5] : frame[1]),
+        .b_1(second_pair ? frame[6] : frame[2]),
+        .b_2(second_pair ? frame[7] : frame[3]),
+        .c_1_1(c11), .c_1_2(c12), .c_2_1(c21), .c_2_2(c22), .valid(valid)
+    );
+    always @(posedge clk) begin
+        if (!rst_n || !ena) begin
+            phase <= LOAD;
+            index <= 0;
+            ready_result <= 0;
+        end else case (phase)
+            LOAD: if (transfer) begin
+                frame[index] <= ui_in;
+                index <= index + 1'b1;
+                ready_result <= 0;
+                if (index == 7) phase <= FIRST;
+            end
+            FIRST: phase <= SECOND;
+            SECOND: phase <= DRAIN;
+            DRAIN: if (valid) begin
+                result[0] <= c11;
+                result[1] <= c12;
+                result[2] <= c21;
+                result[3] <= c22;
+                ready_result <= 1;
+                phase <= LOAD;
+            end
+        endcase
+    end
+    assign uo_out = ena && rst_n && ready_result ? result[uio_in[2:1]] : 8'b0;
+    assign uio_out = {ready_result, phase == LOAD, 6'b0};
+    assign uio_oe = ena && rst_n ? 8'hc0 : 8'h00;
+    wire _unused = &{1'b0, uio_in[7:3]};
 endmodule
+`default_nettype wire
