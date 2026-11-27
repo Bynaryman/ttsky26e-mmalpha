@@ -1,8 +1,10 @@
-# A two-tile FP8 matrix multiplier
+# FP8 matrix multiplication on SKY130
 
-This SKY130 chip multiplies two 2×2 matrices of FP8 E4M3 values. The output bytes are the entries C11, C12, C21 and C22 of the product matrix C = A × B. For example, C12 is the dot product of the first row of A and the second column of B.
+The current chip computes C = A × B for two 2×2 matrices using one shared FP8 E4M3 multiplier and one shared adder. Its physical footprint is 1×2 Tiny Tapeout tiles.
 
-The MMAlpha design in the IMPACT paper assigns one processing element to each entry of C. Its five-stage FP8 implementation takes four Tiny Tapeout tiles. To fit the same computation in two tiles, this version shares one five-stage HAriCo multiplier and one four-stage adder. The multiplier accepts the two terms for C11 on successive clocks, followed by the pairs for C12, C21 and C22. The frame uses the same byte order as the paper design. All four entries are ready to read **17 rising edges after the eighth input byte**.
+The MMAlpha array in the paper has four processing elements, each with its own multiplier and accumulator. This implementation replaces those four PEs with a single arithmetic pipeline and a controller that processes C11, C12, C21 and C22 in sequence. The change reduces area and changes the array architecture.
+
+The multiplier has five stages and the adder has four. The controller feeds the two products for each matrix entry on consecutive clocks. All four entries are ready to read **17 rising edges after the eighth input byte**.
 
 ## What the chip computes
 
