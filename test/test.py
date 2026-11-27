@@ -79,7 +79,8 @@ async def demo_board_known_answers(dut):
     """Execute the board's five known-answer transactions against real HDL pins."""
     await reset(dut)
 
-    def write(byte, ctl):
+    @resume
+    async def write(byte, ctl):
         dut.ui_in.value = byte
         dut.uio_in.value = ctl
 

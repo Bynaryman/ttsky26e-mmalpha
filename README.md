@@ -2,6 +2,21 @@
 
 This is Design02 from Louis Ledoux and Patrice Quinton’s IMPACT manuscript *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*. The chip computes one 2×2 byte matrix product per transaction. Four processing elements fit in a **1×2 Tiny Tapeout footprint** measuring 161.00 × 225.76 µm. The SKY26e top module is `tt_um_mmalpha` and the declared clock is **50 MHz**.
 
+## Shuttle candidate
+
+The delivery layout on `main` keeps the paper’s array and wrapper byte-for-byte. During routing, the build targets a 12.5 ns clock and uses stronger buffers to meet transition, fanout and capacitance limits. Signoff uses the shuttle constraints. The tag `paper-design02` preserves the original layout configuration and the manuscript comparison appears below.
+
+| Fresh SKY130 layout | Locally verified result |
+|---|---:|
+| Footprint / standard-cell area | 1×2 / 27,043.4 µm² |
+| 50 MHz worst setup / hold, nine corners | +8.796 ns / +0.104 ns |
+| 80 MHz worst setup / hold, same nine corners and 4 ns I/O budgets | +1.296 ns / +0.104 ns |
+| Slew / fanout / capacitance violations | 0 / 0 / 0 |
+| Detailed-route DRC / Magic DRC / LVS errors | 0 / 0 / 0 |
+| Antenna-violating nets / shuttle prechecks passed | 0 / 17 of 17 |
+
+The local run record includes GDS and powered-netlist hashes, the named tests and every timing corner. [Verification record](test/verification.json)
+
 ## What is on the chip
 
 MMAlpha assigns output Cij to processor (j, i). In two successive clocks, row i receives Aik and column j receives Bkj for k = 1, 2. The generated HAriCo multiplier accepts a new operand pair each clock and splits its logic across five stages. The adder and local feedback register accumulate both products modulo 256. CIRCT emitted the array in [src/array.sv](src/array.sv). The [Tiny Tapeout wrapper](src/project.v) stores eight input bytes and captures four output bytes.

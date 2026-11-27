@@ -19,6 +19,9 @@ jobs:
           pdk: sky130A
           tools-ref: 7d2d2ef5261eb1df16d0bc342834d48a8a276881
 
+      - name: Check electrical rules and extracted timing
+        run: python3 test/check_layout.py runs/wokwi/final/metrics.json
+
   precheck:
     needs: gds
     runs-on: ubuntu-24.04

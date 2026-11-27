@@ -1,0 +1,135 @@
+{
+  "scope": "Local SKY26e Design02 tile verification. Fabricated silicon measurements are pending.",
+  "hardening": {
+    "flow": "LibreLane 3.0.14",
+    "pdk": "sky130A",
+    "library": "sky130_fd_sc_hd",
+    "open_pdks": "8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+    "precheck_open_pdks": "0536d02d875c8f67dd7cca3902ac457e62f20005",
+    "tt_support_tools": "7d2d2ef5261eb1df16d0bc342834d48a8a276881"
+  },
+  "sha256": {
+    "array.sv": "6f3acbefdbe848b024f8180f402260163fcc9d3d5a36c5bb82233e22aa8e6d65",
+    "project.v": "5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0",
+    "tt_um_mmalpha.gds": "47c680ce6962699694168a5a24aaeae77d073bb118a6cfb08f32702130cd3f95",
+    "tt_um_mmalpha.pnl.v": "cea7f102b3d8cea23684818655eee2c4c7bd7804e8eda7c06fa0e0582981aad4"
+  },
+  "rtl_pass": [
+    "demo_board_known_answers",
+    "random_frames_and_write_stalls",
+    "reset_and_deselection_recovery"
+  ],
+  "gate_level_pass": [
+    "demo_board_known_answers",
+    "random_frames_and_write_stalls",
+    "reset_and_deselection_recovery"
+  ],
+  "exhaustive_multiplier_pairs_pass": 65536,
+  "precheck_pass": [
+    "Magic DRC",
+    "KLayout FEOL",
+    "KLayout BEOL",
+    "KLayout offgrid",
+    "KLayout pin label overlapping drawing",
+    "KLayout zero area",
+    "KLayout Checks",
+    "Pin check",
+    "Boundary check",
+    "Power pin check",
+    "Layer check",
+    "Cell name check",
+    "urpm/nwell check",
+    "hvtp/nwell check",
+    "lvtn/nwell check",
+    "Analog pin check",
+    "Verilog syntax check"
+  ],
+  "route_metrics": {
+    "design__instance__area__stdcell": 27043.4,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "antenna__violating__nets": 0,
+    "design__max_slew_violation__count": 0,
+    "design__max_fanout_violation__count": 0,
+    "design__max_cap_violation__count": 0
+  },
+  "extracted_slack_by_period_ns": {
+    "20.0": {
+      "max_ff_n40C_1v95": {
+        "setup_ns": 10.771981,
+        "hold_ns": 0.106008
+      },
+      "max_ss_100C_1v60": {
+        "setup_ns": 8.796124,
+        "hold_ns": 0.845722
+      },
+      "max_tt_025C_1v80": {
+        "setup_ns": 10.183002,
+        "hold_ns": 0.306021
+      },
+      "min_ff_n40C_1v95": {
+        "setup_ns": 10.834078,
+        "hold_ns": 0.103714
+      },
+      "min_ss_100C_1v60": {
+        "setup_ns": 8.896802,
+        "hold_ns": 0.838009
+      },
+      "min_tt_025C_1v80": {
+        "setup_ns": 10.241538,
+        "hold_ns": 0.302087
+      },
+      "nom_ff_n40C_1v95": {
+        "setup_ns": 10.804431,
+        "hold_ns": 0.104446
+      },
+      "nom_ss_100C_1v60": {
+        "setup_ns": 8.84595,
+        "hold_ns": 0.841175
+      },
+      "nom_tt_025C_1v80": {
+        "setup_ns": 10.21215,
+        "hold_ns": 0.304234
+      }
+    },
+    "12.5": {
+      "max_ff_n40C_1v95": {
+        "setup_ns": 3.271981,
+        "hold_ns": 0.106008
+      },
+      "max_ss_100C_1v60": {
+        "setup_ns": 1.296123,
+        "hold_ns": 0.845722
+      },
+      "max_tt_025C_1v80": {
+        "setup_ns": 2.683001,
+        "hold_ns": 0.306021
+      },
+      "min_ff_n40C_1v95": {
+        "setup_ns": 3.334077,
+        "hold_ns": 0.103714
+      },
+      "min_ss_100C_1v60": {
+        "setup_ns": 1.396801,
+        "hold_ns": 0.838009
+      },
+      "min_tt_025C_1v80": {
+        "setup_ns": 2.741537,
+        "hold_ns": 0.302087
+      },
+      "nom_ff_n40C_1v95": {
+        "setup_ns": 3.304431,
+        "hold_ns": 0.104446
+      },
+      "nom_ss_100C_1v60": {
+        "setup_ns": 1.345949,
+        "hold_ns": 0.841175
+      },
+      "nom_tt_025C_1v80": {
+        "setup_ns": 2.712149,
+        "hold_ns": 0.304234
+      }
+    }
+  }
+}

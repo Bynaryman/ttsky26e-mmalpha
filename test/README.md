@@ -46,4 +46,6 @@ To repeat the article’s two clock checks on the local route, keep the exported
 PDK_ROOT=/path/containing/sky130A test/postroute.sh runs/wokwi
 ```
 
+The GDS workflow also checks that slew, fanout, capacitance, DRC, LVS and antenna counts are zero and that setup and hold pass in every corner. Repeat with `python3 test/check_layout.py runs/wokwi/final/metrics.json`.
+
 The eighteen detailed reports are written under the selected run’s `timing-check/` directory.

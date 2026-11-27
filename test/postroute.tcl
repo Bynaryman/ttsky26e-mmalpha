@@ -13,9 +13,9 @@ set_cmd_units -time ns -capacitance pF -current mA -voltage V -resistance kOhm -
 set fd [open $final/sdc/$top.sdc]
 set sdc [read $fd]
 close $fd
-if {[regsub -all -line {^(create_clock -name clk -period )20\.0000 } $sdc \
+if {[regsub -all -line {^(create_clock -name clk -period )[0-9.]+ } $sdc \
          "\\1$::env(TEST_PERIOD) " sdc] != 1} {
-    error "Expected exactly one exported 20 ns clk definition"
+    error "Expected exactly one exported clk definition"
 }
 eval $sdc
 read_spef $final/spef/$rc/$top.$rc.spef

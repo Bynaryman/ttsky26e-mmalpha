@@ -1,0 +1,23 @@
+"""Check the final LibreLane metrics for the 1x2 Design02 delivery target."""
+import itertools
+import json
+import math
+import sys
+from pathlib import Path
+
+metrics = json.loads(Path(sys.argv[1]).read_text())
+for name in (
+    "route__drc_errors", "magic__drc_error__count", "design__lvs_error__count",
+    "antenna__violating__nets", "design__max_slew_violation__count",
+    "design__max_cap_violation__count", "design__max_fanout_violation__count",
+):
+    if metrics[name] != 0:
+        sys.exit(f"{name} = {metrics[name]}, expected zero")
+
+for rc, pvt in itertools.product(("min", "nom", "max"), ("ff_n40C_1v95", "tt_025C_1v80", "ss_100C_1v60")):
+    for check in ("setup", "hold"):
+        name = f"timing__{check}__ws__corner:{rc}_{pvt}"
+        slack = float(metrics[name])
+        if not math.isfinite(slack) or slack < 0:
+            sys.exit(f"{name} = {slack} ns")
+print("PASS nine timing corners, electrical limits, antenna, DRC and LVS")
