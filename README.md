@@ -47,6 +47,10 @@ The final layout has zero slew, capacitance and fanout violations. It passed det
 
 ## Running the tests
 
+The four pin tests below ran on the routed SKY130 netlist. The last line shows the RTL check of all 65,536 input pairs for both E4M3 operators.
+
+![Testbench output showing all four gate-level tests passing and an exhaustive pass for FP8 multiplication and addition](docs/fp8-testbench.png)
+
 ```sh
 python3.11 -m venv .venv
 . .venv/bin/activate
