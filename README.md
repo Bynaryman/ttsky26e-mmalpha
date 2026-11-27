@@ -32,6 +32,24 @@ python -m pip install mpremote
 mpremote run board/bringup.py
 ```
 
+## Gate-level waveforms
+
+Each trace starts with the first input byte on UI[7:0]. Read the blue hex values at rising CLK edges while WRITE and READY are high. The eighth write starts the 17-clock wait. Once VALID rises, SELECT (UIO[2:1]) chooses which entry of C appears on UO[7:0]. The testbench stops the clock for these reads.
+
+### Identity matrix
+
+A is the identity (`38` is 1 and `00` is 0 in E4M3). B contains −1, 1/512, 240 and −0 in row order. The chip returns **`B8 01 77 00`**. The last entry is +0 because the accumulator starts at +0.
+
+![Gate-level waveform for the identity matrix. The input bytes are 38 00 B8 01 00 38 77 80 and the result bytes are B8 01 77 00.](docs/waveforms/identity.svg)
+
+### Seeded random matrices
+
+With seed 27, the test multiplies **A = [[−3.5, −0.25], [−0.5, 3]]** by **B = [[1, 1], [4, −1.25]]**. It reads **`C9 C5 54 C8`**, or **C = [[−4.5, −3.25], [12, −4]]**. For C21, the two products are −0.5 and 12. Their sum, 11.5, rounds to 12 in E4M3.
+
+![Gate-level waveform for the seeded matrix pair. The input bytes are C6 B0 38 38 A8 44 48 BA and the result bytes are C9 C5 54 C8.](docs/waveforms/random.svg)
+
+Both captures use the routed SKY130 netlist with unit-delay cell models. [Download the pin trace for GTKWave](docs/waveforms/matrices.vcd?raw=1) · [Reproduce the captures](test/README.md#capture-the-readme-waveforms)
+
 ## The SKY130 layout
 
 The tile measures **161.00 × 225.76 µm** (1×2). The routed design uses **20,493.4 µm²** of standard cells. The board target is **50 MHz**. Timing checks on the extracted layout used 4 ns input and output delay budgets at both 50 and 80 MHz. These are pre-silicon results.

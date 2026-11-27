@@ -42,3 +42,16 @@ PDK_ROOT=/path/containing/sky130A test/postroute.sh runs/wokwi
 ```
 
 The layout check requires the 1×2 die dimensions, zero electrical and physical violations, and passing setup and hold across nine corners. The separate OpenSTA run uses the extracted parasitics and keeps the shuttle's 4 ns I/O budgets at both 50 and 80 MHz. It writes eighteen reports in the run's `timing-check/` directory. [Tiny Tapeout local build guide](https://tinytapeout.com/guides/local-hardening/)
+
+## Capture the README waveforms
+
+With the powered gate netlist in `test/gate_level_netlist.v` and `PDK_ROOT` set as above, run these commands from the repository root. The identity transaction comes first, followed by the matrix pair from seed 27. The test checks all eight result bytes against the E4M3 reference.
+
+```sh
+make -C test GATES=yes COCOTB_TEST_MODULES=waveforms COCOTB_RESULTS_FILE=sim_build/waveform-results.xml
+python -m cocotb_tools.check_results test/sim_build/waveform-results.xml
+fst2vcd test/tb.fst > test/sim_build/matrices.vcd
+gtkwave test/sim_build/matrices.vcd test/tb.gtkw
+```
+
+The plots start at the first write of each transaction, at 0.20 µs and 3.50 µs in the full VCD. The host drives WRITE on UIO0 and SELECT on UIO[2:1]. The chip drives READY on UIO6 and VALID on UIO7.
