@@ -44,8 +44,10 @@ COCOTB_TEST_MODULES = test
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
-.PHONY: multiplier
-multiplier:
+.PHONY: operators multiplier
+multiplier: operators
+operators:
 	mkdir -p sim_build
-	iverilog -g2012 -s multiplier_tb -o sim_build/multiplier $(SRC_DIR)/array.sv multiplier_tb.sv
-	vvp sim_build/multiplier
+	python3 fp8.py sim_build/expected.hex
+	iverilog -g2012 -s multiplier_tb -o sim_build/operators $(SRC_DIR)/array.sv multiplier_tb.sv
+	vvp sim_build/operators

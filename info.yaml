@@ -1,8 +1,8 @@
 yaml_version: 6
 project:
-  title: "MMAlpha matrix multiplier Design02"
+  title: "MMAlpha FP8 matrix multiplier"
   author: "Louis Ledoux and Patrice Quinton"
-  description: "Four processing elements implementing scheduled 8-bit matrix multiplication."
+  description: "Two-by-two E4M3 matrix multiplication with separately rounded products and sums."
   language: "Verilog"
   clock_hz: 50000000
   tiles: "1x2"

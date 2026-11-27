@@ -1,12 +1,15 @@
 """Single-step the MMAlpha tile on a Tiny Tapeout MicroPython demo board."""
 
 # Each frame is in pin order. Each answer is (C11, C12, C21, C22).
+BUSY_CLOCKS = 17
 VECTORS = (
-    ("zero", (0, 0, 5, 6, 0, 0, 7, 8), (0, 0, 0, 0)),
-    ("identity", (1, 0, 0x12, 0x34, 0, 1, 0x56, 0x78), (0x12, 0x34, 0x56, 0x78)),
-    ("asymmetric", (1, 3, 5, 6, 2, 4, 7, 8), (19, 22, 43, 50)),
-    ("swap rows", (0, 1, 0x80, 0x01, 1, 0, 0x02, 0xff), (2, 255, 128, 1)),
-    ("wraparound", (255,) * 8, (2, 2, 2, 2)),
+    ("identity", (0x38, 0, 0xb8, 0x01, 0, 0x38, 0x77, 0x80), (0xb8, 0x01, 0x77, 0)),
+    ("asymmetric", (0x38, 0x44, 0x4a, 0x4c, 0x40, 0x48, 0x4e, 0x50), (0x5a, 0x5b, 0x63, 0x64)),
+    ("round each product", (0xba, 0x01, 0x38, 0x78, 0x39, 0x80, 0x39, 0), (0, 0xf8, 0x01, 0x78)),
+    ("underflow ties", (1, 3, 0x30, 0xb0, 0, 0, 0, 0), (0, 0, 2, 0x82)),
+    ("overflow and invalid", (0x77, 0, 0x40, 0x78, 0, 0, 0x38, 0x38), (0x78, 0x78, 0, 0x7c)),
+    ("NaN and opposite infinities", (0x78, 0x7f, 0x38, 0xb8, 0xf8, 0, 0x38, 0xb8), (0x7c,) * 4),
+    ("signed zeros", (0x80, 0, 0x38, 0xb8, 0x80, 0, 0x38, 0xb8), (0,) * 4),
 )
 
 
@@ -21,7 +24,7 @@ def check_vectors(write, pulse, read):
             pulse()
 
         write(0, 0)
-        for cycle in range(7):
+        for cycle in range(BUSY_CLOCKS):
             status, _ = read()
             if status != 0:
                 raise RuntimeError("%s busy cycle %d: status 0x%02x" % (name, cycle + 1, status))
@@ -29,7 +32,7 @@ def check_vectors(write, pulse, read):
 
         status, _ = read()
         if status != 0xc0:
-            raise RuntimeError("%s after seven clocks: status 0x%02x" % (name, status))
+            raise RuntimeError("%s after compute: status 0x%02x" % (name, status))
         actual = []
         for select in range(4):
             write(0, select << 1)

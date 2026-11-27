@@ -1,5 +1,5 @@
 {
-  "scope": "Local SKY26e Design02 tile verification. Fabricated silicon measurements are pending.",
+  "scope": "Local SKY26e 1x2 FP8 E4M3 tile verification. Fabricated silicon measurements are pending.",
   "hardening": {
     "flow": "LibreLane 3.0.14",
     "pdk": "sky130A",
@@ -8,23 +8,40 @@
     "precheck_open_pdks": "0536d02d875c8f67dd7cca3902ac457e62f20005",
     "tt_support_tools": "7d2d2ef5261eb1df16d0bc342834d48a8a276881"
   },
+  "arithmetic_sources": {
+    "multiplier": {
+      "design": "IMPACT Design02, e4m3_mul_w8_l5",
+      "circt": "f3dc563e7",
+      "source_design_sv_sha256": "4df671a39e6ec4d6cb5a90d54141de2928e5882b8774bf01f889f186e82850fb"
+    },
+    "adder": {
+      "design": "E4M3 fp_add, legacy/c4",
+      "circt": "f3dc563e7",
+      "source_arithmetic_sv_sha256": "f3635df8a2b589695437976c72672573559f37db248d6a24e59529c137a576de"
+    }
+  },
   "sha256": {
-    "array.sv": "6f3acbefdbe848b024f8180f402260163fcc9d3d5a36c5bb82233e22aa8e6d65",
-    "project.v": "5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0",
-    "tt_um_mmalpha.gds": "47c680ce6962699694168a5a24aaeae77d073bb118a6cfb08f32702130cd3f95",
-    "tt_um_mmalpha.pnl.v": "cea7f102b3d8cea23684818655eee2c4c7bd7804e8eda7c06fa0e0582981aad4"
+    "array.sv": "ad28c604bf1ccf036997a223b553c4eb9d5421a4920fdc4b4165133d91f4ff72",
+    "project.v": "f6024fe0cf6b9a93d33071c4459948da1703eba0b1d39d6830e1a49998a4931e",
+    "tt_um_mmalpha.gds": "1106012385ccc06bd6d088d4b3561f8ce1eec89052d4b601654f750242cf764c",
+    "tt_um_mmalpha.pnl.v": "81bb5f222c2dd4865d9ff9be2e1a353d369083b7b250a5346e5082b22d4e98b4"
   },
   "rtl_pass": [
     "demo_board_known_answers",
     "random_frames_and_write_stalls",
-    "reset_and_deselection_recovery"
+    "reset_and_deselection_recovery",
+    "continuous_writes"
   ],
   "gate_level_pass": [
     "demo_board_known_answers",
     "random_frames_and_write_stalls",
-    "reset_and_deselection_recovery"
+    "reset_and_deselection_recovery",
+    "continuous_writes"
   ],
-  "exhaustive_multiplier_pairs_pass": 65536,
+  "exhaustive_pairs_pass": {
+    "multiply": 65536,
+    "add": 65536
+  },
   "precheck_pass": [
     "Magic DRC",
     "KLayout FEOL",
@@ -45,7 +62,8 @@
     "Verilog syntax check"
   ],
   "route_metrics": {
-    "design__instance__area__stdcell": 27043.4,
+    "design__die__bbox": "0.0 0.0 161.0 225.76",
+    "design__instance__area__stdcell": 20493.4,
     "route__drc_errors": 0,
     "magic__drc_error__count": 0,
     "design__lvs_error__count": 0,
@@ -57,78 +75,78 @@
   "extracted_slack_by_period_ns": {
     "20.0": {
       "max_ff_n40C_1v95": {
-        "setup_ns": 10.771981,
-        "hold_ns": 0.106008
+        "setup_ns": 10.565298,
+        "hold_ns": 0.109349
       },
       "max_ss_100C_1v60": {
-        "setup_ns": 8.796124,
-        "hold_ns": 0.845722
+        "setup_ns": 8.147888,
+        "hold_ns": 0.850104
       },
       "max_tt_025C_1v80": {
-        "setup_ns": 10.183002,
-        "hold_ns": 0.306021
+        "setup_ns": 9.857418,
+        "hold_ns": 0.311114
       },
       "min_ff_n40C_1v95": {
-        "setup_ns": 10.834078,
-        "hold_ns": 0.103714
+        "setup_ns": 10.609787,
+        "hold_ns": 0.107824
       },
       "min_ss_100C_1v60": {
-        "setup_ns": 8.896802,
-        "hold_ns": 0.838009
+        "setup_ns": 8.261971,
+        "hold_ns": 0.83674
       },
       "min_tt_025C_1v80": {
-        "setup_ns": 10.241538,
-        "hold_ns": 0.302087
+        "setup_ns": 9.921518,
+        "hold_ns": 0.304097
       },
       "nom_ff_n40C_1v95": {
-        "setup_ns": 10.804431,
-        "hold_ns": 0.104446
+        "setup_ns": 10.587749,
+        "hold_ns": 0.108191
       },
       "nom_ss_100C_1v60": {
-        "setup_ns": 8.84595,
-        "hold_ns": 0.841175
+        "setup_ns": 8.203721,
+        "hold_ns": 0.843329
       },
       "nom_tt_025C_1v80": {
-        "setup_ns": 10.21215,
-        "hold_ns": 0.304234
+        "setup_ns": 9.888871,
+        "hold_ns": 0.307807
       }
     },
     "12.5": {
       "max_ff_n40C_1v95": {
-        "setup_ns": 3.271981,
-        "hold_ns": 0.106008
+        "setup_ns": 3.065297,
+        "hold_ns": 0.109349
       },
       "max_ss_100C_1v60": {
-        "setup_ns": 1.296123,
-        "hold_ns": 0.845722
+        "setup_ns": 0.647887,
+        "hold_ns": 0.850104
       },
       "max_tt_025C_1v80": {
-        "setup_ns": 2.683001,
-        "hold_ns": 0.306021
+        "setup_ns": 2.357417,
+        "hold_ns": 0.311114
       },
       "min_ff_n40C_1v95": {
-        "setup_ns": 3.334077,
-        "hold_ns": 0.103714
+        "setup_ns": 3.109787,
+        "hold_ns": 0.107824
       },
       "min_ss_100C_1v60": {
-        "setup_ns": 1.396801,
-        "hold_ns": 0.838009
+        "setup_ns": 0.76197,
+        "hold_ns": 0.83674
       },
       "min_tt_025C_1v80": {
-        "setup_ns": 2.741537,
-        "hold_ns": 0.302087
+        "setup_ns": 2.421517,
+        "hold_ns": 0.304097
       },
       "nom_ff_n40C_1v95": {
-        "setup_ns": 3.304431,
-        "hold_ns": 0.104446
+        "setup_ns": 3.087748,
+        "hold_ns": 0.108191
       },
       "nom_ss_100C_1v60": {
-        "setup_ns": 1.345949,
-        "hold_ns": 0.841175
+        "setup_ns": 0.70372,
+        "hold_ns": 0.843329
       },
       "nom_tt_025C_1v80": {
-        "setup_ns": 2.712149,
-        "hold_ns": 0.304234
+        "setup_ns": 2.38887,
+        "hold_ns": 0.307807
       }
     }
   }

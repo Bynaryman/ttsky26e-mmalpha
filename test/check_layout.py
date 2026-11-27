@@ -1,4 +1,4 @@
-"""Check the final LibreLane metrics for the 1x2 Design02 delivery target."""
+"""Check the final LibreLane metrics for the 1x2 FP8 delivery target."""
 import itertools
 import json
 import math
@@ -6,6 +6,9 @@ import sys
 from pathlib import Path
 
 metrics = json.loads(Path(sys.argv[1]).read_text())
+if tuple(map(float, metrics["design__die__bbox"].split())) != (0, 0, 161.00, 225.76):
+    sys.exit(f"Unexpected tile boundary {metrics['design__die__bbox']}")
+
 for name in (
     "route__drc_errors", "magic__drc_error__count", "design__lvs_error__count",
     "antenna__violating__nets", "design__max_slew_violation__count",

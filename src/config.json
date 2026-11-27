@@ -37,7 +37,7 @@
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 
-  "//": "Design02 uses separate routing and signoff constraints. See README.md.",
+  "//": "The FP8 tile uses separate routing and signoff constraints. See README.md.",
   "RSZ_CORNERS": [
     "max_ss_100C_1v60",
     "nom_tt_025C_1v80",

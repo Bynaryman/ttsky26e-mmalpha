@@ -9,6 +9,7 @@ from cocotb.triggers import Timer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
 from bringup import check_vectors
+from fp8 import matrix
 
 
 async def pulse(dut):
@@ -43,11 +44,6 @@ def frame_for(a, b):
     return [v for k in range(2) for v in (a[0][k], a[1][k], b[k][0], b[k][1])]
 
 
-def product(a, b):
-    return [sum(a[i][k] * b[k][j] for k in range(2)) & 255
-            for i in range(2) for j in range(2)]
-
-
 async def transaction(dut, a, b, rng):
     for i, byte in enumerate(frame_for(a, b)):
         if i:
@@ -60,14 +56,14 @@ async def transaction(dut, a, b, rng):
         dut.uio_in.value = 1 | (rng.randrange(128) << 1)
         await pulse(dut)
 
-    for _ in range(7):
+    for _ in range(17):
         await pins(dut, 0, 0)
         # Attempts to load another frame while busy must be ignored.
         dut.ui_in.value = rng.randrange(256)
         dut.uio_in.value = 1 | (rng.randrange(128) << 1)
         await pulse(dut)
 
-    expected = product(a, b)
+    expected = matrix(a, b)
     for sel in (3, 0, 2, 1, 3):
         dut.uio_in.value = sel << 1
         await pins(dut, 0xc0, expected[sel])
@@ -76,7 +72,7 @@ async def transaction(dut, a, b, rng):
 
 @cocotb.test()
 async def demo_board_known_answers(dut):
-    """Execute the board's five known-answer transactions against real HDL pins."""
+    """Execute the board's FP8 known-answer transactions against real HDL pins."""
     await reset(dut)
 
     @resume
@@ -99,7 +95,7 @@ async def demo_board_known_answers(dut):
 
 @cocotb.test()
 async def random_frames_and_write_stalls(dut):
-    """Compare all four outputs to direct modular matrix multiplication."""
+    """Compare all four outputs to the exact E4M3 rounding model."""
     await reset(dut)
     rng = random.Random(260502)
     for case in range(256):
@@ -112,11 +108,11 @@ async def random_frames_and_write_stalls(dut):
 
 @cocotb.test()
 async def reset_and_deselection_recovery(dut):
-    """Interrupt at every byte, pipeline age and completed-result boundary."""
+    """Interrupt at every byte, compute cycle and completed-result boundary."""
     await reset(dut)
     rng = random.Random(27)
     for abort in (dut.rst_n, dut.ena):
-        for edge_count in range(16):
+        for edge_count in range(26):
             for i in range(edge_count):
                 dut.ui_in.value = 0xff
                 dut.uio_in.value = int(i < 8)
@@ -127,4 +123,23 @@ async def reset_and_deselection_recovery(dut):
             dut.uio_in.value = 0
             abort.value = 1
             await pins(dut, 0x40, 0)
-            await transaction(dut, [[128, 17], [255, 1]], [[1, 4], [128, 255]], rng)
+            await transaction(dut, [[0x38, 0x40], [0x44, 0x48]], [[0x4a, 0x4c], [0x4e, 0x50]], rng)
+
+
+@cocotb.test()
+async def continuous_writes(dut):
+    """Keep WRITE high across frame boundaries. Read all results within one clock."""
+    await reset(dut)
+    rng = random.Random(123)
+    for _ in range(32):
+        a, b = ([[rng.randrange(256) for _ in range(2)] for _ in range(2)] for _ in range(2))
+        for byte in frame_for(a, b):
+            dut.uio_in.value = 1
+            dut.ui_in.value = byte
+            await pulse(dut)
+        for _ in range(17):
+            await pins(dut, 0, 0)
+            await pulse(dut)
+        for index, byte in enumerate(matrix(a, b)):
+            dut.uio_in.value = (index << 1) | 1
+            await pins(dut, 0xc0, byte)
