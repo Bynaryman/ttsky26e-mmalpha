@@ -6,6 +6,29 @@ The goal is to turn the MMAlpha matrix-multiplication example developed with Pat
 [![GDS, timing, precheck and gate tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml)
 [![Datasheet](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml)
 
+## From the paper to this chip
+
+The experiment combines two parts: MMAlpha specifies the array and its schedule, and HAriCo generates arithmetic operators with the latency that schedule requests. The importer connects the operators in CIRCT and exports SystemVerilog. The paper is *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*.
+
+This chip uses **Design02**, whose multiplier takes five pipeline stages. There are four processing elements (PEs), one per output of C = A × B. Each has its own multiplier, combinational adder and accumulator register. On two consecutive clocks, the array receives the operands for k = 1 and k = 2. A value from A is broadcast along its row; a value from B is broadcast along its column. Each PE keeps its own partial sum.
+
+```text
+                  column 1         column 2
+                   B[k,1]           B[k,2]
+
+row 1  A[1,k]      PE → C11          PE → C12
+row 2  A[2,k]      PE → C21          PE → C22
+
+Inside each PE:
+    A, B  → five-stage FP8 multiplier → FP8 adder → accumulator
+                                           ↑            │
+                                           └────────────┘
+```
+
+The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
+
+The **2×2 array** contains four arithmetic PEs. Its **2×2 Tiny Tapeout footprint** occupies four tiles.
+
 ## Tests and results
 
 The screenshot below is a run of the **routed gate-level netlist**. The seven named examples are the same transactions used by the demo-board script, with result bytes printed in hex. Below them, the four interface tests pass; the last line checks every possible pair of FP8 bytes for multiplication and addition.
@@ -68,29 +91,6 @@ The result bytes are **C9 C5 54 C8**. For C21, the products are −0.5 and 12; t
 In both traces, **UI** carries input bytes, **WRITE** accepts them on rising clock edges, and **UO** carries the selected result. **READY** says another byte can be written; **VALID** says the result can be read. There are seven rising edges between the eighth write and VALID. The clock is stopped while the test reads the four outputs. [Pin assignments](#tiny-tapeout-io) are below.
 
 The traces come from the routed SKY130 netlist using unit-delay cell models. Timing at 40 MHz is checked separately with extracted wire delays. [Download the VCD for GTKWave](docs/waveforms/matrices.vcd?raw=1).
-
-## From the paper to this chip
-
-The experiment combines two parts: MMAlpha specifies the array and its schedule, and HAriCo generates arithmetic operators with the latency that schedule requests. The importer connects the operators in CIRCT and exports SystemVerilog. The paper is *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*.
-
-This chip uses **Design02**, whose multiplier takes five pipeline stages. There are four processing elements (PEs), one per output of C = A × B. Each has its own multiplier, combinational adder and accumulator register. On two consecutive clocks, the array receives the operands for k = 1 and k = 2. A value from A is broadcast along its row; a value from B is broadcast along its column. Each PE keeps its own partial sum.
-
-```text
-                  column 1         column 2
-                   B[k,1]           B[k,2]
-
-row 1  A[1,k]      PE → C11          PE → C12
-row 2  A[2,k]      PE → C21          PE → C22
-
-Inside each PE:
-    A, B  → five-stage FP8 multiplier → FP8 adder → accumulator
-                                           ↑            │
-                                           └────────────┘
-```
-
-The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
-
-The **2×2 array** contains four arithmetic PEs. Its **2×2 Tiny Tapeout footprint** occupies four tiles.
 
 ## Repository structure
 
