@@ -39,7 +39,7 @@ def check_vectors(write, pulse, read):
             actual.append(read()[1])
         if tuple(actual) != expected:
             raise ValueError("%s: read %s, expected %s" % (name, actual, expected))
-        print("PASS %s %s" % (name, actual))
+        print("PASS %s C(hex): %s" % (name, " ".join("%02X" % byte for byte in actual)))
 
 
 def run():

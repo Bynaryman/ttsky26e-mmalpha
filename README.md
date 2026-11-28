@@ -1,79 +1,32 @@
-# MMAlpha Design02 on SKY130
+# MMAlpha on Tiny Tapeout: a 2×2 FP8 matrix multiplier
 
-This chip implements the paper’s 2×2 FP8 matrix-multiplication array in a four-tile Tiny Tapeout footprint. It uses the RTL generated from Patrice Quinton’s MMAlpha Design02 schedule with E4M3 arithmetic.
+The goal is to take the matrix-multiplication example from our work with Patrice on MMAlpha all the way to a chip we can test on a demo board. This repository contains the **four-PE Design02 array**, its Tiny Tapeout interface, and the tests for both the generated Verilog and the routed SKY130 circuit.
 
-There are four processing elements, one for each entry of C = A × B. Each PE has its own five-stage HAriCo multiplier, combinational FP8 adder and accumulator register. Row i receives Aik and column j receives Bkj on two successive clocks. The four PEs compute C11, C12, C21 and C22 concurrently.
+[![RTL and arithmetic tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/test.yaml)
+[![GDS, timing, precheck and gate tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml)
+[![Datasheet](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml)
 
-The byte interface loads eight input values and captures four result values. READY and VALID rise **seven clocks after the eighth input byte**. The exported array and the original byte wrapper are preserved, with source hashes recorded in the [verification record](test/verification.json).
+## Tests and results
 
-## What the chip computes
+The screenshot below is a run of the **routed gate-level netlist**. The seven named examples are the same transactions used by the demo-board script, with result bytes printed in hex. Below them, the four interface tests pass; the last line checks every possible pair of FP8 bytes for multiplication and addition.
 
-Each byte has one sign bit, four exponent bits (bias 7) and three fraction bits. This is the E4M3 format with signed zero, subnormals, infinities (78 and F8 hex) and a canonical quiet NaN (7C hex). The largest finite value is 240. For each entry of C = A × B, start at +0, round each product to E4M3, then round each addition to E4M3. Ties go to the even significand.
+![Actual testbench output: four gate-level tests pass, then all 65,536 operand pairs pass for each FP8 operator.](docs/fp8-testbench.png)
 
-One example from the paper makes the rounding easy to see. Take the row [−1.25, 1.125] and the column [1, 1.125]. The second product rounds to 1.25, so the chip returns exactly +0. Keeping the full product through the addition would give 0.015625. The board test includes this dot product.
+| Check | What is exercised | Result |
+|---|---|---|
+| Board examples | Identity, four distinct outputs, rounding, small values, overflow, infinities, NaNs and signed zero | 7 examples pass in RTL and gate simulation |
+| Random matrices | 256 matrix pairs, pauses between writes, writes while busy, repeated and reordered reads | Pass in RTL and gate simulation |
+| Reset and deselection | Interrupt at each of the 16 transaction boundaries, then start a fresh calculation | Pass in RTL and gate simulation |
+| Consecutive frames | 32 matrix products with WRITE held high | Pass in RTL and gate simulation |
+| Physical I/O directions | Board drives UIO0–2, chip drives UIO6–7, UIO3–5 stay undriven; reset releases chip outputs | Checked by the interface tests |
+| FP8 arithmetic | All 65,536 byte pairs for each operator, compared bit for bit with an exact reference | Multiply and add pass |
+| Layout | Timing at 40 MHz across 9 corners, electrical rules, DRC, LVS, antenna and 17 shuttle prechecks | Pass |
 
-Louis Ledoux and Patrice Quinton describe the original array in *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*. Its five-stage floating-point array occupied 52,104 µm² of standard cells and met 40 MHz in four tiles. The original integer Design02 and its layout figure are preserved in the [paper revision](https://github.com/Bynaryman/ttsky26e-mmalpha/tree/paper-design02).
+These are simulation and layout results. Testing the fabricated chip is still to come. The [verification record](test/verification.json) contains the source hashes, tool versions and measured timing results.
 
-## A first test on the board
+### Run the tests
 
-Multiply A = [[1, 2], [3, 4]] by B = [[5, 6], [7, 8]]. Everything in the table below is a byte in **hex**.
-
-| Write order | A11 | A21 | B11 | B12 | A12 | A22 | B21 | B22 |
-|---|---|---|---|---|---|---|---|---|
-| UI[7:0] | 38 | 44 | 4A | 4C | 40 | 48 | 4E | 50 |
-
-1. Select `tt_um_mmalpha`, stop the clock and leave the input DIP switches off. Set the host UIO output-enable mask to `0x07`. Hold reset low and WRITE (UIO0) low through one rising edge, then release reset. READY (UIO6) should be high.
-2. With READY high, put each byte on UI[7:0] and pulse the clock with WRITE high. WRITE low pauses a partial frame.
-3. After the eighth write, lower WRITE. READY and VALID are low. Pulse seven clocks. On that last rising edge READY and VALID (UIO7) both go high.
-4. Select 0, 1, 2, 3 on UIO[2:1] and read UO[7:0] each time. Expect **5A, 5B, 63, 64**, which decode to **20, 22, 44, 48**. Reading needs no clock. The next accepted write clears VALID. With WRITE held high, frames start 15 clocks apart.
-
-With the matching chip and shuttle firmware, the same test runs over USB along with six others. The script single-steps the clock and checks both status pins as well as the four result bytes.
-
-```sh
-python -m pip install mpremote
-mpremote run board/bringup.py
-```
-
-## Gate-level waveforms
-
-Each trace starts with the first input byte on UI[7:0]. Read the blue hex values at rising CLK edges while WRITE and READY are high. The eighth write starts the seven-clock wait. Once VALID rises, SELECT (UIO[2:1]) chooses which entry of C appears on UO[7:0]. The testbench stops the clock for these reads.
-
-### Identity matrix
-
-A is the identity (`38` is 1 and `00` is 0 in E4M3). B contains −1, 1/512, 240 and −0 in row order. The chip returns **`B8 01 77 00`**. The last entry is +0 because the accumulator starts at +0.
-
-![Gate-level waveform for the identity matrix. The input bytes are 38 00 B8 01 00 38 77 80 and the result bytes are B8 01 77 00.](docs/waveforms/identity.svg)
-
-### Seeded random matrices
-
-With seed 27, the test multiplies **A = [[−3.5, −0.25], [−0.5, 3]]** by **B = [[1, 1], [4, −1.25]]**. It reads **`C9 C5 54 C8`**, or **C = [[−4.5, −3.25], [12, −4]]**. For C21, the two products are −0.5 and 12. Their sum, 11.5, rounds to 12 in E4M3.
-
-![Gate-level waveform for the seeded matrix pair. The input bytes are C6 B0 38 38 A8 44 48 BA and the result bytes are C9 C5 54 C8.](docs/waveforms/random.svg)
-
-Both captures use the routed SKY130 netlist with unit-delay cell models. [Download the pin trace for GTKWave](docs/waveforms/matrices.vcd?raw=1) · [Reproduce the captures](test/README.md#capture-the-readme-waveforms)
-
-## The SKY130 layout
-
-The footprint is **334.88 × 225.76 µm** (2×2 Tiny Tapeout tiles). The declared clock is **40 MHz**, with 4 ns input and output delay budgets.
-
-The unchanged Design02 FP8 array exceeded the available cell area in a 1×2 footprint. Placement reported 143.5% utilization. Four tiles provide room for the original array and the buffers needed for electrical and timing closure.
-
-| Final routed design | Result |
-|---|---|
-| Standard-cell area | 55,536 µm² |
-| Worst setup slack at 40 MHz | +3.147 ns |
-| Worst hold slack | +0.102 ns |
-| Timing corners | 9 passing |
-| Slew, capacitance and fanout violations | 0 |
-| Routing DRC, Magic DRC, LVS and antenna violations | 0 |
-
-[Explore the routed layout](https://bynaryman.github.io/ttsky26e-mmalpha/) · [Verification results](test/verification.json)
-
-## Running the tests
-
-The four pin tests below ran on the routed SKY130 netlist. The last line shows the RTL check of all 65,536 input pairs for both E4M3 operators.
-
-![Testbench output showing all four gate-level tests passing and an exhaustive pass for FP8 multiplication and addition](docs/fp8-testbench.png)
+From the repository root, with Python 3.11 and Icarus Verilog 12 installed:
 
 ```sh
 python3.11 -m venv .venv
@@ -84,4 +37,165 @@ python -m cocotb_tools.check_results test/results.xml
 make -C test operators
 ```
 
-The operator test tries every byte pair against an exact integer reference, once for multiply and once for add. The pin tests run on the RTL and the powered gate netlist. They cover the board examples, 256 random matrix pairs with write stalls, back-to-back frames, and reset or deselection at every clock boundary. [Test and layout build instructions](test/README.md)
+This runs the RTL and exhaustive arithmetic tests. [Gate simulation, waveform capture and layout build instructions](test/README.md) describe how to test the routed circuit too. GitHub Actions runs the RTL tests, the two waveform examples, the layout build and the gate-level tests on each push.
+
+### Identity matrix: input and output
+
+Multiplying by the identity should reproduce B. This example also checks a very small value, the largest finite value, and negative zero:
+
+```text
+A = [ 1  0 ]    B = [  -1    1/512 ]    C = [  -1    1/512 ]
+    [ 0  1 ]        [ 240       −0 ]        [ 240       +0 ]
+```
+
+The result bytes are **B8 01 77 00**. The last value becomes +0 because each accumulator starts at +0.
+
+![Identity matrix gate-level waveform, with all eight input bytes and four result bytes labelled.](docs/waveforms/identity.svg)
+
+### Random matrices: input and output
+
+This pair is generated with seed 27. Each product and sum is rounded to FP8:
+
+```text
+A = [ −3.5  −0.25 ]    B = [ 1      1 ]    C = [ −4.5  −3.25 ]
+    [ −0.5      3 ]        [ 4  −1.25 ]        [   12     −4 ]
+```
+
+The result bytes are **C9 C5 54 C8**. For C21, the products are −0.5 and 12; their sum, 11.5, rounds to 12 in this format.
+
+![Seeded random matrix gate-level waveform, with input and result bytes labelled.](docs/waveforms/random.svg)
+
+In both traces, **UI** carries input bytes, **WRITE** accepts them on rising clock edges, and **UO** carries the selected result. **READY** says another byte can be written; **VALID** says the result can be read. There are seven rising edges between the eighth write and VALID. The clock is stopped while the test reads the four outputs. [Pin assignments](#tiny-tapeout-io) are below.
+
+The traces come from the routed SKY130 netlist using unit-delay cell models. Timing at 40 MHz is checked separately with extracted wire delays. [Download the VCD for GTKWave](docs/waveforms/matrices.vcd?raw=1).
+
+## From the paper to this chip
+
+The experiment combines two parts: MMAlpha specifies the array and its schedule, and HAriCo generates arithmetic operators with the latency that schedule requests. The importer connects the operators in CIRCT and exports SystemVerilog. The paper is *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*.
+
+This chip uses **Design02**, whose multiplier takes five pipeline stages. There are four processing elements (PEs), one per output of C = A × B. Each has its own multiplier, combinational adder and accumulator register. On two consecutive clocks, the array receives the operands for k = 1 and k = 2. A value from A is broadcast along its row; a value from B is broadcast along its column. Each PE keeps its own partial sum.
+
+```text
+                  column 1         column 2
+                   B[k,1]           B[k,2]
+
+row 1  A[1,k]      PE → C11          PE → C12
+row 2  A[2,k]      PE → C21          PE → C22
+
+Inside each PE:
+    A, B  → five-stage FP8 multiplier → FP8 adder → accumulator
+                                           ↑            │
+                                           └────────────┘
+```
+
+The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
+
+The generated array and original byte wrapper are preserved. The **2×2 array** describes the four arithmetic PEs; the **2×2 tile footprint** describes the area reserved on the shuttle. This FP8 implementation needs four tiles: the two-tile attempt failed placement at 143.5% utilization.
+
+## Repository structure
+
+Start with [src/project.v](src/project.v) to follow a transaction, [test/test.py](test/test.py) to see what is checked, and [board/bringup.py](board/bringup.py) to run the board examples.
+
+```text
+src/
+  project.v             Tiny Tapeout top: byte buffer, controller, result selector
+  array.sv              Generated Design02 array and its FP8 arithmetic modules
+  config.json           SKY130 placement, routing and cell-selection settings
+  route.sdc             Constraints used to build the layout
+  signoff.sdc           Constraints used to check the finished layout at 40 MHz
+board/
+  bringup.py            Seven known-answer tests for the MicroPython demo board
+test/
+  tb.v                  RTL/gate testbench, including the physical UIO bus model
+  test.py               Board vectors, random frames, reset and continuous writes
+  fp8.py                Exact arithmetic reference for FP8 multiply, add and matrices
+  multiplier_tb.sv      Exhaustive test of both arithmetic operators
+  waveforms.py          Identity and seed-27 transactions shown above
+  plot_waveforms.py      Render those transactions from the captured VCD
+  check_layout.py        Reject timing, electrical and layout violations
+  postroute.sh           Run the independent timing check across nine corners
+  postroute.tcl          Load the netlist, constraints and extracted wire delays
+  verification.json     Recorded results, versions and source/layout hashes
+  README.md             Detailed test and build commands
+  Makefile              Simulation and exhaustive-test targets
+docs/
+  info.md               Tiny Tapeout datasheet and board instructions
+  fp8-testbench.png      Test-run screenshot shown above
+  waveforms/            Captured VCD and the two waveform plots
+info.yaml               Shuttle metadata: top module, source files, pins, four tiles
+.github/workflows/      RTL tests, GDS/gate/precheck jobs, docs and manual FPGA build
+.devcontainer/          Development environment using the pinned shuttle tools
+```
+
+The HDL hierarchy is `tt_um_mmalpha` in `project.v`, then its `array_core` instance of `alpha_design` in `array.sv`. That module instantiates four `e4m3_mul_w8_l5` and four `e4m3_add_w8_l0` operators, with four feedback registers. The generated instance indices follow the paper's processor coordinates (column, row); the external result selector uses C11, C12, C21, C22.
+
+Build products such as `tt/`, `runs/`, `tt_submission/` and the copied gate netlist are ignored by Git. The old integer layout image in `docs/design02-paper-route.png` belongs to the [earlier integer experiment](https://github.com/Bynaryman/ttsky26e-mmalpha/tree/paper-design02). The [layout viewer](https://bynaryman.github.io/ttsky26e-mmalpha/) shows the current FP8 chip.
+
+## Tiny Tapeout I/O
+
+Tiny Tapeout gives a design eight input pins, eight output pins and eight bidirectional pins, plus clock and reset. This project uses **21 of those 24 data/control pins**. The three unused pins are UIO3–5.
+
+| Pins | Direction at the chip | Use |
+|---|---|---|
+| UI[7:0] | Input | One FP8 matrix value per accepted write |
+| UO[7:0] | Output | One selected FP8 result; zero while no result is available |
+| UIO0 | Input | WRITE: accept UI on a rising edge when READY is high |
+| UIO[2:1] | Input | SELECT: 0 = C11, 1 = C12, 2 = C21, 3 = C22 |
+| UIO[5:3] | Unused | The chip never drives these pins and ignores their inputs |
+| UIO6 | Output | READY: the input buffer can accept a byte |
+| UIO7 | Output | VALID: the four stored results can be read |
+| clk | Input | Clock; single-step it for the first board tests |
+| rst_n | Input | Active-low reset; hold low through a rising clock edge |
+
+The three Verilog ports **`uio_in`, `uio_out` and `uio_oe` represent the same eight physical UIO pins**. They are the input values, output values and direction controls for those pins. A 1 in `uio_oe` lets the chip drive that pin.
+
+While selected and out of reset, the chip uses `uio_oe = 0xC0`, so it drives only READY and VALID. The board uses `uio_oe_pico = 0x07`, so it drives only WRITE and SELECT. These masks do not overlap. During reset or deselection the chip sets its mask to zero and releases all UIO pins. `ena` is supplied by the Tiny Tapeout selection logic; it does not consume another UI or UIO pin.
+
+## First test on the demo board
+
+The board script uses the same seven known-answer transactions as the simulation:
+
+```sh
+python -m pip install mpremote
+mpremote run board/bringup.py
+```
+
+This needs the matching Tiny Tapeout board and shuttle firmware with `tt_um_mmalpha` available. Turn off the input DIP switches when the microcontroller drives UI. The script selects the design, stops the automatic clock, resets it and sets the host UIO mask to `0x07`.
+
+To do one transaction by hand, multiply A = [[1, 2], [3, 4]] by B = [[5, 6], [7, 8]]. The byte order groups the operands for the first array cycle, then the second. All bytes below are **hex**:
+
+| Write number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Entry | A11 | A21 | B11 | B12 | A12 | A22 | B21 | B22 |
+| UI byte | 38 | 44 | 4A | 4C | 40 | 48 | 4E | 50 |
+
+1. With the clock stopped and WRITE low, hold reset low through a clock pulse, then release it. Expect READY = 1, VALID = 0 and UO = 0.
+2. Set WRITE high. Put each byte on UI and pulse the clock once. WRITE low pauses a partially loaded frame.
+3. After byte 8, lower WRITE and pulse **seven clocks**. READY and VALID rise together on the seventh edge. Writes during these seven clocks are ignored.
+4. Keep WRITE low and select 0, 1, 2 and 3. Read **5A, 5B, 63, 64** from UO, which means **20, 22, 44, 48** in FP8. Selection needs no clock. Allow the output to settle before reading it.
+
+These differ from the real-number product because the chip rounds each product and each sum to FP8. The results stay available until the next accepted write. Keep the clock stopped while reading during bring-up. With continuous writes, frames can start 15 clocks apart, but the controller must finish reading the previous result before accepting the next frame.
+
+## Arithmetic format
+
+An FP8 value occupies one byte: **1 sign bit, 4 exponent bits with bias 7, and 3 fraction bits**. For example, `38` hex represents 1, `B8` represents −1, and `01` represents 1/512. The largest finite value is 240 (`77`). The encodings `78` and `F8` represent infinities; NaN results use `7C`. Signed zeros and subnormal numbers are supported.
+
+Each PE starts at +0 and computes two separately rounded products and sums. Rounding is to the nearest representable value, with ties going to an even significand. In the paper's cancellation example, 1.125 × 1.125 rounds to 1.25 before being added to −1.25, so the result is +0. A fused calculation would instead give 0.015625. This example is included in the board tests.
+
+## Physical implementation
+
+The finished layout occupies **334.88 × 225.76 µm**, or four Tiny Tapeout tiles, using SKY130 HD cells. The declared clock is **40 MHz**, with 4 ns input and output delay budgets.
+
+| Final routed design | Result |
+|---|---|
+| Standard-cell area | 55,536 µm² |
+| Worst setup slack at 40 MHz | +3.147 ns |
+| Worst hold slack | +0.102 ns |
+| Process/interconnect timing corners | 9 passing |
+| Slew, capacitance and fanout violations | 0 |
+| Routing DRC, Magic DRC, LVS and antenna violations | 0 |
+| Tiny Tapeout prechecks | 17 passing |
+
+Positive slack means the design meets the specified timing constraint. DRC checks layout rules; LVS checks that the layout implements the netlist. Cell selection and buffering were adjusted to close timing and electrical rules while retaining the paper's RTL. [Build details](test/README.md#rebuild-and-check-the-layout) · [Explore the layout](https://bynaryman.github.io/ttsky26e-mmalpha/)
+
+Licensed under [Apache 2.0](LICENSE).

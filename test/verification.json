@@ -118,5 +118,19 @@
         "hold_ns": 0.301027
       }
     }
+  },
+  "interface_regression": {
+    "rechecked_on": "2026-11-28",
+    "rtl_and_gate_level": "four interface tests passing with resolved bidirectional-pin model",
+    "host_uio_drive_mask": "0x07",
+    "chip_uio_drive_mask_selected": "0xC0",
+    "chip_uio_drive_mask_reset_or_deselected": "0x00",
+    "unused_pins": "UIO3, UIO4, UIO5 remain high impedance",
+    "sha256": {
+      "test/tb.v": "4d72ac9ded8fb2871b9fa558ed222906c73683bc7690c390f403559ba7e53709",
+      "test/test.py": "fd75e404261eabadbefbd6ec5cfd3312b3e7b28aca8bb1153d2d0909e376296e",
+      "test/plot_waveforms.py": "ab2305e4615c3887e813ed1236d24972a8760cd91f724941dbb7245963a62832",
+      "board/bringup.py": "28cbff078d53e2b95bbad51dc6e4068c3eed4184eba44a93a08fd0e6378a03c5"
+    }
   }
 }

@@ -1,6 +1,7 @@
 #! /bin/sh
+set -eu
 
-if [ ! -L tt ]; then
+# Keep an existing checkout (or symlink) intact when the container restarts.
+if [ ! -e tt ] && [ ! -L tt ]; then
     cp -R /ttsetup/tt-support-tools tt
-    cd tt && git pull && cd ..
 fi

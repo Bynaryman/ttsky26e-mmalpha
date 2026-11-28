@@ -8,9 +8,11 @@ ENV PDK=sky130A
 RUN apt update
 RUN apt install -y iverilog gtkwave python3 python3-pip python3-venv python3-tk python-is-python3 libcairo2 verilator libpng-dev libqhull-dev
 
-# Clone tt-support-tools
+# Use the same support tools as the SKY26e GDS and precheck jobs.
+ARG TT_SUPPORT_REF=7d2d2ef5261eb1df16d0bc342834d48a8a276881
 RUN mkdir -p /ttsetup
-RUN git clone https://github.com/TinyTapeout/tt-support-tools /ttsetup/tt-support-tools
+RUN git clone https://github.com/TinyTapeout/tt-support-tools /ttsetup/tt-support-tools && \
+    git -C /ttsetup/tt-support-tools checkout --detach ${TT_SUPPORT_REF}
 
 COPY test/requirements.txt /ttsetup/test_requirements.txt
 COPY .devcontainer/copy_tt_support_tools.sh /ttsetup

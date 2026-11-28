@@ -12,6 +12,18 @@ from bringup import check_vectors
 from fp8 import matrix
 
 
+def check_uio(dut):
+    """Check resolved pad values, including released and unused pins."""
+    mask = int(dut.uio_oe.value)
+    assert mask in (0, 0xc0), f"Chip drives input/unused pins: {mask:02x}"
+    controls = int(dut.uio_in.value) & 7
+    status = int(dut.uio_out.value) >> 6 if mask else None
+    expected = (f"{status:02b}" if mask else "zz") + "zzz" + f"{controls:03b}"
+    actual = str(dut.uio_pins.value).lower()
+    assert actual == expected, f"UIO bus: {actual}, expected {expected}"
+    return int(actual[:2], 2) << 6 if mask else None
+
+
 async def pulse(dut):
     # Slow single-stepping gives the unit-delay gate models time to settle.
     await Timer(50, unit="ns")
@@ -35,9 +47,10 @@ async def reset(dut):
 async def pins(dut, status=0, data=0, enabled=True):
     await Timer(50, unit="ns")
     assert int(dut.uio_oe.value) == (0xc0 if enabled else 0)
+    observed_status = check_uio(dut)
     assert int(dut.uo_out.value) == data
     if enabled:
-        assert int(dut.uio_out.value) & 0xc0 == status
+        assert observed_status == status
 
 
 def frame_for(a, b):
@@ -84,7 +97,7 @@ async def demo_board_known_answers(dut):
     async def read():
         await Timer(50, unit="ns")
         assert int(dut.uio_oe.value) == 0xc0
-        return int(dut.uio_out.value) & 0xc0, int(dut.uo_out.value)
+        return check_uio(dut), int(dut.uo_out.value)
 
     @resume
     async def tick():
