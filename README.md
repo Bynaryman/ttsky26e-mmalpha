@@ -2,13 +2,92 @@
 
 ![Chip interconnect artwork](docs/tinytapeout-custom.png)
 
-With Patrice, we’re taking the matrix multiplier from our MMAlpha paper to silicon. The chip computes **C = A × B for two 2×2 FP8 matrices**, with **four processing elements**, one per result. It uses SKY130 and occupies four Tiny Tapeout tiles.
+## Introduction
+
+With Patrice, we are taking a matrix multiplier from its equations all the way to a small chip. This repository is the Tiny Tapeout implementation: it computes **C = A × B for two 2×2 matrices**, using **8-bit floating-point values (FP8)** and **four processing elements**, one per result. The goal is to run the generated hardware on silicon and compare its results with the reference used in simulation.
+
+Our article, *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*, explores how to design the arithmetic and the organization of the array together. Each output is a sum of products: operands have to reach the right processing element, and its partial sum has to be available for the next addition. Adding pipeline stages to an operator can shorten its clock period, but also delays its result. The array schedule has to account for that latency, so improving an operator alone does not necessarily make the whole matrix product faster.
+
+MMAlpha starts from the matrix-product equations and determines where operations run, on which clock they run, and where values are stored or communicated. HAriCo generates the arithmetic operators for the chosen number format, and an MLIR pass partitions them into the requested pipeline stages. CIRCT assembles those operators with the scheduled registers, multiplexers and connections, then exports SystemVerilog. Yosys and OpenROAD turn that circuit into the SKY130 layout.
+
+This repository contains the implementation called **Design02** in the article, its Tiny Tapeout interface and its verification. The compiler tools produce the array; the wrapper makes that array accessible through the chip's pins. The board test program reuses the known-answer matrix examples from simulation, so the generated design and the eventual silicon can be checked against the same answers.
+
+## Chip architecture
+
+Design02 has four processing elements (PEs), one per output of C = A × B. Each PE has its own five-stage FP8 multiplier, combinational FP8 adder and accumulator register. On two consecutive clocks, the array receives the operands for k = 1 and k = 2. A value from A is broadcast along its row; a value from B is broadcast along its column. Each PE keeps its own partial sum.
+
+```text
+                  column 1         column 2
+                   B[k,1]           B[k,2]
+
+row 1  A[1,k]      PE → C11          PE → C12
+row 2  A[2,k]      PE → C21          PE → C22
+
+Inside each PE:
+    A, B  → five-stage FP8 multiplier → FP8 adder → accumulator
+                                           ↑            │
+                                           └────────────┘
+```
+
+The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
+
+The **2×2 array** contains four arithmetic PEs. Its **2×2 Tiny Tapeout footprint** occupies four tiles.
+
+### HDL hierarchy
+
+```text
+tt_um_mmalpha                     Tiny Tapeout wrapper (src/project.v)
+└── array_core: alpha_design      Generated array (src/array.sv)
+    ├── 4 × e4m3_mul_w8_l5        Five-stage FP8 multipliers
+    ├── 4 × e4m3_add_w8_l0        Combinational FP8 adders
+    └── 4 feedback registers     One partial sum per PE
+```
+
+The input buffer, transaction controller and result bank belong to the wrapper. The arithmetic and partial-sum registers belong to the array. The four PEs are groups of operators and registers within `alpha_design`; the generated RTL does not introduce a separate PE module. The generated instance indices use the paper's processor coordinates (column, row), while the external selector presents results in the order C11, C12, C21, C22.
+
+## Repository structure
+
+The byte interface is in [src/project.v](src/project.v), the regression tests in [test/test.py](test/test.py), and the demo-board tests in [board/bringup.py](board/bringup.py).
+
+```text
+src/
+  project.v             Tiny Tapeout top: byte buffer, controller, result selector
+  array.sv              Generated Design02 array and its FP8 arithmetic modules
+  config.json           SKY130 placement, routing and cell-selection settings
+  route.sdc             Constraints used to build the layout
+  signoff.sdc           Constraints used to check the finished layout at 40 MHz
+board/
+  bringup.py            Seven known-answer tests for the MicroPython demo board
+test/
+  tb.v                  RTL/gate testbench, including the physical UIO bus model
+  test.py               Board vectors, random frames, reset and continuous writes
+  fp8.py                Exact arithmetic reference for FP8 multiply, add and matrices
+  multiplier_tb.sv      Exhaustive test of both arithmetic operators
+  waveforms.py          Identity and seed-27 matrix transactions
+  plot_waveforms.py      Render those transactions from the captured VCD
+  check_layout.py        Reject timing, electrical and layout violations
+  postroute.sh           Run the independent timing check across nine corners
+  postroute.tcl          Load the netlist, constraints and extracted wire delays
+  verification.json     Recorded results, versions and source/layout hashes
+  README.md             Detailed test and build commands
+  Makefile              Simulation and exhaustive-test targets
+docs/
+  info.md               Tiny Tapeout datasheet and board instructions
+  tinytapeout-custom.png Introductory artwork
+  fp8-testbench.png      Gate-level test-run screenshot
+  waveforms/            Captured VCD and the two waveform plots
+info.yaml               Shuttle metadata: top module, source files, pins, four tiles
+.github/workflows/      RTL tests, GDS/gate/precheck jobs, docs and manual FPGA build
+.devcontainer/          Development environment using the pinned shuttle tools
+```
+
+The next section presents the [tests and results](#tests-and-results): checks of the individual arithmetic operators, complete matrix transactions, and waveforms showing the input and output values. It also gives the commands to reproduce them. The remaining sections describe the [pin interface](#tiny-tapeout-io), the [FP8 encoding and rounding](#arithmetic-format), and the [physical implementation](#physical-implementation).
+
+## Tests and results
 
 [![RTL and arithmetic tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/test.yaml)
 [![GDS, timing, precheck and gate tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml)
 [![Datasheet](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml)
-
-## Tests and results
 
 The screenshot below is a run of the **routed gate-level netlist**. The seven named examples are the same transactions used by the demo-board script, with result bytes printed in hex. Below them, the four interface tests pass; the last line checks every possible pair of FP8 bytes for multiplication and addition.
 
@@ -25,21 +104,6 @@ The screenshot below is a run of the **routed gate-level netlist**. The seven na
 | Layout | Timing at 40 MHz across 9 corners, electrical rules, DRC, LVS, antenna and 17 shuttle prechecks | Pass |
 
 These are simulation and layout results. Testing the fabricated chip is still to come. The [verification record](test/verification.json) contains the source hashes, tool versions and measured timing results.
-
-### Reproducing the tests
-
-From the repository root, with Python 3.11 and Icarus Verilog 12 installed:
-
-```sh
-python3.11 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r test/requirements.txt
-make -C test
-python -m cocotb_tools.check_results test/results.xml
-make -C test operators
-```
-
-This runs the RTL and exhaustive arithmetic tests. [Gate simulation, waveform capture and layout build instructions](test/README.md) describe how to test the routed circuit too. GitHub Actions runs the RTL tests, the layout build and the gate-level tests on each push. The identity and random examples run on both RTL and the routed netlist; their waveforms and test results are saved as CI artifacts.
 
 ### Identity matrix: input and output
 
@@ -71,66 +135,20 @@ In both traces, **UI** carries input bytes, **WRITE** accepts them on rising clo
 
 The traces come from the routed SKY130 netlist using unit-delay cell models. Timing at 40 MHz is checked separately with extracted wire delays. [Download the VCD for GTKWave](docs/waveforms/matrices.vcd?raw=1).
 
-## Chip architecture
+### Reproducing the tests
 
-The experiment combines two parts: MMAlpha specifies the array and its schedule, and HAriCo generates arithmetic operators with the latency that schedule requests. The importer connects the operators in CIRCT and exports SystemVerilog. The paper is *From Equations to Transistors. Letting Polyhedral Synthesis and Arithmetic Generation Cooperate through MLIR*.
+From the repository root, with Python 3.11 and Icarus Verilog 12 installed:
 
-This chip uses **Design02**, whose multiplier takes five pipeline stages. There are four processing elements (PEs), one per output of C = A × B. Each has its own multiplier, combinational adder and accumulator register. On two consecutive clocks, the array receives the operands for k = 1 and k = 2. A value from A is broadcast along its row; a value from B is broadcast along its column. Each PE keeps its own partial sum.
-
-```text
-                  column 1         column 2
-                   B[k,1]           B[k,2]
-
-row 1  A[1,k]      PE → C11          PE → C12
-row 2  A[2,k]      PE → C21          PE → C22
-
-Inside each PE:
-    A, B  → five-stage FP8 multiplier → FP8 adder → accumulator
-                                           ↑            │
-                                           └────────────┘
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r test/requirements.txt
+make -C test
+python -m cocotb_tools.check_results test/results.xml
+make -C test operators
 ```
 
-The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
-
-The **2×2 array** contains four arithmetic PEs. Its **2×2 Tiny Tapeout footprint** occupies four tiles.
-
-## Repository structure
-
-The byte interface is in [src/project.v](src/project.v), the regression tests in [test/test.py](test/test.py), and the demo-board tests in [board/bringup.py](board/bringup.py).
-
-```text
-src/
-  project.v             Tiny Tapeout top: byte buffer, controller, result selector
-  array.sv              Generated Design02 array and its FP8 arithmetic modules
-  config.json           SKY130 placement, routing and cell-selection settings
-  route.sdc             Constraints used to build the layout
-  signoff.sdc           Constraints used to check the finished layout at 40 MHz
-board/
-  bringup.py            Seven known-answer tests for the MicroPython demo board
-test/
-  tb.v                  RTL/gate testbench, including the physical UIO bus model
-  test.py               Board vectors, random frames, reset and continuous writes
-  fp8.py                Exact arithmetic reference for FP8 multiply, add and matrices
-  multiplier_tb.sv      Exhaustive test of both arithmetic operators
-  waveforms.py          Identity and seed-27 transactions shown above
-  plot_waveforms.py      Render those transactions from the captured VCD
-  check_layout.py        Reject timing, electrical and layout violations
-  postroute.sh           Run the independent timing check across nine corners
-  postroute.tcl          Load the netlist, constraints and extracted wire delays
-  verification.json     Recorded results, versions and source/layout hashes
-  README.md             Detailed test and build commands
-  Makefile              Simulation and exhaustive-test targets
-docs/
-  info.md               Tiny Tapeout datasheet and board instructions
-  tinytapeout-custom.png Introductory artwork
-  fp8-testbench.png      Test-run screenshot shown above
-  waveforms/            Captured VCD and the two waveform plots
-info.yaml               Shuttle metadata: top module, source files, pins, four tiles
-.github/workflows/      RTL tests, GDS/gate/precheck jobs, docs and manual FPGA build
-.devcontainer/          Development environment using the pinned shuttle tools
-```
-
-The HDL hierarchy is `tt_um_mmalpha` in `project.v`, then its `array_core` instance of `alpha_design` in `array.sv`. That module instantiates four `e4m3_mul_w8_l5` and four `e4m3_add_w8_l0` operators, with four feedback registers. The generated instance indices follow the paper's processor coordinates (column, row); the external result selector uses C11, C12, C21, C22.
+This runs the RTL and exhaustive arithmetic tests. [Gate simulation, waveform capture and layout build instructions](test/README.md) describe how to test the routed circuit too. GitHub Actions runs the RTL tests, the layout build and the gate-level tests on each push. The identity and random examples run on both RTL and the routed netlist; their waveforms and test results are saved as CI artifacts.
 
 ## Tiny Tapeout I/O
 
