@@ -37,7 +37,7 @@ python -m cocotb_tools.check_results test/results.xml
 make -C test operators
 ```
 
-This runs the RTL and exhaustive arithmetic tests. [Gate simulation, waveform capture and layout build instructions](test/README.md) describe how to test the routed circuit too. GitHub Actions runs the RTL tests, the two waveform examples, the layout build and the gate-level tests on each push.
+This runs the RTL and exhaustive arithmetic tests. [Gate simulation, waveform capture and layout build instructions](test/README.md) describe how to test the routed circuit too. GitHub Actions runs the RTL tests, the layout build and the gate-level tests on each push. The identity and random examples run on both RTL and the routed netlist; their waveforms and test results are saved as CI artifacts.
 
 ### Identity matrix: input and output
 
@@ -182,6 +182,8 @@ An FP8 value occupies one byte: **1 sign bit, 4 exponent bits with bias 7, and 3
 
 Each PE starts at +0 and computes two separately rounded products and sums. Rounding is to the nearest representable value, with ties going to an even significand. In the paper's cancellation example, 1.125 × 1.125 rounds to 1.25 before being added to −1.25, so the result is +0. A fused calculation would instead give 0.015625. This example is included in the board tests.
 
+Use the byte encoding above when preparing data. In particular, software that uses the finite-only [E4M3FN format](https://onnx.ai/onnx/technical/float8.html) has different encodings at the top of the range. The reference in [test/fp8.py](test/fp8.py) implements this chip's format.
+
 ## Physical implementation
 
 The finished layout occupies **334.88 × 225.76 µm**, or four Tiny Tapeout tiles, using SKY130 HD cells. The declared clock is **40 MHz**, with 4 ns input and output delay budgets.
@@ -197,5 +199,15 @@ The finished layout occupies **334.88 × 225.76 µm**, or four Tiny Tapeout tile
 | Tiny Tapeout prechecks | 17 passing |
 
 Positive slack means the design meets the specified timing constraint. DRC checks layout rules; LVS checks that the layout implements the netlist. Cell selection and buffering were adjusted to close timing and electrical rules while retaining the paper's RTL. [Build details](test/README.md#rebuild-and-check-the-layout) · [Explore the layout](https://bynaryman.github.io/ttsky26e-mmalpha/)
+
+## Sending this revision to the shuttle
+
+The target is **SKY26e, SKY130, four tiles (`2x2`)**, with top module `tt_um_mmalpha`. The 40 MHz figure is the clock checked by static timing analysis; the demo-board script deliberately single-steps the clock for the first hardware tests.
+
+1. Open the latest commit on `main` and check that `test`, `docs`, and `gds` are green. Inside `gds`, check `gds`, `gl_test`, `precheck`, and `viewer`.
+2. In the [Tiny Tapeout submission app](https://app.tinytapeout.com/), select this repository for **SKY26e** and confirm the project has **four tiles** allocated.
+3. Create or update the submission to use that passing revision. Check the commit and successful build shown by the app, and keep the submission receipt.
+
+**A GitHub push does not update an existing shuttle submission.** Tiny Tapeout requires a new submission when you want to fabricate a newer revision ([submission FAQ](https://tinytapeout.com/faq/#which-of-my-builds-will-be-submitted-for-fabrication)). Passing CI establishes the repository's design checks; the submission app confirms which revision will actually go to fabrication.
 
 Licensed under [Apache 2.0](LICENSE).

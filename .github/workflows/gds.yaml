@@ -43,6 +43,20 @@ jobs:
       - name: GL test
         uses: TinyTapeout/tt-gds-action/gl_test@ttsky26e
 
+      - name: Check identity and random examples on the routed netlist
+        run: |
+          make -C test GATES=yes COCOTB_TEST_MODULES=waveforms COCOTB_RESULTS_FILE=sim_build/gate-waveform-results.xml
+          python -m cocotb_tools.check_results test/sim_build/gate-waveform-results.xml
+
+      - name: Upload gate-level matrix examples
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gatelevel_matrix_examples
+          path: |
+            test/tb.fst
+            test/sim_build/gate-waveform-results.xml
+
   viewer:
     needs: gds
     runs-on: ubuntu-24.04

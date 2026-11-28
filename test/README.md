@@ -21,7 +21,7 @@ make -C test operators
 
 `tb.v` connects both sides of the bidirectional pins to a resolved `uio_pins` bus. The board drives bits 0–2; the chip controls its drivers through `uio_oe`. The interface tests check the actual bus values: status on bits 6–7, controls on bits 0–2, and high impedance on bits 3–5. During reset and deselection, all chip drivers must release the bus. An unexpected driven pin or a conflicting value fails the test.
 
-The `test` workflow runs these RTL tests, the exhaustive operators and the identity/random waveform examples. Its `test-results` artifact contains `regression.fst` for the four interface tests and `tb.fst` for the two matrix examples. The `gds` workflow repeats the interface tests on its generated gate netlist and runs the layout checks and shuttle precheck. The FPGA workflow is manual and separate from ASIC verification.
+The `test` workflow runs these RTL tests, the exhaustive operators and the identity/random waveform examples. Its `test-results` artifact contains `regression.fst` for the four interface tests and `tb.fst` for the two matrix examples. The `gds` workflow repeats both the interface tests and the identity/random examples on its generated gate netlist, and runs the layout checks and shuttle precheck. Download `gatelevel_test_results` for the interface regression and `gatelevel_matrix_examples` for the two examples. The FPGA workflow is manual and separate from ASIC verification.
 
 The four pin tests also run on the powered gate netlist. Download the GDS workflow’s `tt_submission` artifact and extract it into `tt_submission/`. Set `PDK_ROOT` to the parent of `sky130A`, using the revision in the artifact’s `pdk.json`.
 
@@ -49,7 +49,7 @@ PDK_ROOT=/path/containing/sky130A test/postroute.sh runs/wokwi
 
 Routing uses a 20 ns clock target and a 0.50 ns transition target to leave margin for extraction. Signoff uses a 25 ns clock and the shuttle flow’s 0.75 ns transition limit.
 
-The layout check requires the 2×2 die dimensions, zero electrical and physical violations, and passing setup and hold across nine corners. The separate OpenSTA run uses the extracted parasitics and keeps the shuttle's 4 ns I/O budgets at 40 MHz. It writes nine reports in the run's `timing-check/` directory.
+The layout check requires the 2×2 die dimensions, no lint or synthesis errors, no power-grid violations, and zero electrical and physical violations. It checks setup, hold, slew, capacitance and fanout at each of nine corners. The separate OpenSTA run uses the extracted parasitics and keeps the shuttle's 4 ns I/O budgets at 40 MHz. It writes nine reports in the run's `timing-check/` directory.
 
 ## Capture the README waveforms
 
