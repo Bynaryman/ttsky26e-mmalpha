@@ -10,24 +10,21 @@ Our article, *From Equations to Transistors. Letting Polyhedral Synthesis and Ar
 
 MMAlpha starts from the matrix-product equations and determines where operations run, on which clock they run, and where values are stored or communicated. HAriCo generates the arithmetic operators for the chosen number format, and an MLIR pass partitions them into the requested pipeline stages. CIRCT assembles those operators with the scheduled registers, multiplexers and connections, then exports SystemVerilog. Yosys and OpenROAD turn that circuit into the SKY130 layout.
 
+![Article diagram showing MMAlpha and HAriCo combining communication and arithmetic in CIRCT, with proposed cost feedback.](docs/paper/compiler-flow.png)
+
+*The article illustrates this exchange with a binary16 fused multiply-add (FMA): three arithmetic cycles and a one-cycle link give four cycles between dependent updates. The dashed cost-feedback loop is future work. The chip below uses FP8 multiplication and addition with separate rounding.*
+
 This repository contains the implementation called **Design02** in the article, its Tiny Tapeout interface and its verification. The compiler tools produce the array; the wrapper makes that array accessible through the chip's pins. The board test program reuses the known-answer matrix examples from simulation, so the generated design and the eventual silicon can be checked against the same answers.
 
 ## Chip architecture
 
 Design02 has four processing elements (PEs), one per output of C = A × B. Each PE has its own five-stage FP8 multiplier, combinational FP8 adder and accumulator register. On two consecutive clocks, the array receives the operands for k = 1 and k = 2. A value from A is broadcast along its row; a value from B is broadcast along its column. Each PE keeps its own partial sum.
 
-```text
-                  column 1         column 2
-                   B[k,1]           B[k,2]
+The article uses a 3×3 example to show these broadcasts and the inside of one PE:
 
-row 1  A[1,k]      PE → C11          PE → C12
-row 2  A[2,k]      PE → C21          PE → C22
+![General matrix-multiplier diagram from the article: a 3×3 example with row and column broadcasts, and an enlarged PE showing multiplication, addition and feedback registers.](docs/paper/matmult-basis.png)
 
-Inside each PE:
-    A, B  → five-stage FP8 multiplier → FP8 adder → accumulator
-                                           ↑            │
-                                           └────────────┘
-```
+*This chip specializes that organization to **2×2 PEs**, with multiplier latency **L = 5**, one feedback register (**r = 1**) and a combinational adder. The dashed bars in the operators mark possible pipeline cuts.*
 
 The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
 
@@ -75,6 +72,7 @@ docs/
   info.md               Tiny Tapeout datasheet and board instructions
   tinytapeout-custom.png Introductory artwork
   fp8-testbench.png      Gate-level test-run screenshot
+  paper/                Article figures: tool cooperation, array and routed layout
   waveforms/            Captured VCD and the two waveform plots
 info.yaml               Shuttle metadata: top module, source files, pins, four tiles
 .github/workflows/      RTL tests, GDS/gate/precheck jobs, docs and manual FPGA build
@@ -198,6 +196,10 @@ This encoding differs from the finite-only [E4M3FN format](https://onnx.ai/onnx/
 ## Physical implementation
 
 The finished layout occupies **334.88 × 225.76 µm**, or four Tiny Tapeout tiles, using SKY130 HD cells. The declared clock is **40 MHz**, with 4 ns input and output delay budgets.
+
+![Routed SKY130 layout from the article, with four PE regions outlined in yellow and the critical setup path highlighted in burgundy above an enlarged result flip-flop.](docs/paper/sky26e-fp8.png)
+
+*Yellow contours mark the four PEs. The burgundy trace follows the worst setup path at 40 MHz, from the time counter to the register storing bit 0 of C11. That destination flip-flop is enlarged below the layout.*
 
 | Final routed design | Result |
 |---|---|
