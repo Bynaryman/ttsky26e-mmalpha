@@ -200,14 +200,4 @@ The finished layout occupies **334.88 × 225.76 µm**, or four Tiny Tapeout tile
 
 Positive slack means the design meets the specified timing constraint. DRC checks layout rules; LVS checks that the layout implements the netlist. Cell selection and buffering were adjusted to close timing and electrical rules while retaining the paper's RTL. [Build details](test/README.md#rebuild-and-check-the-layout) · [Explore the layout](https://bynaryman.github.io/ttsky26e-mmalpha/)
 
-## Sending this revision to the shuttle
-
-The target is **SKY26e, SKY130, four tiles (`2x2`)**, with top module `tt_um_mmalpha`. The 40 MHz figure is the clock checked by static timing analysis; the demo-board script deliberately single-steps the clock for the first hardware tests.
-
-1. Open the latest commit on `main` and check that `test`, `docs`, and `gds` are green. Inside `gds`, check `gds`, `gl_test`, `precheck`, and `viewer`.
-2. In the [Tiny Tapeout submission app](https://app.tinytapeout.com/), select this repository for **SKY26e** and confirm the project has **four tiles** allocated.
-3. Create or update the submission to use that passing revision. Check the commit and successful build shown by the app, and keep the submission receipt.
-
-**A GitHub push does not update an existing shuttle submission.** Tiny Tapeout requires a new submission when you want to fabricate a newer revision ([submission FAQ](https://tinytapeout.com/faq/#which-of-my-builds-will-be-submitted-for-fabrication)). Passing CI establishes the repository's design checks; the submission app confirms which revision will actually go to fabrication.
-
 Licensed under [Apache 2.0](LICENSE).
