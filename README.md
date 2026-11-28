@@ -1,6 +1,6 @@
 # MMAlpha on Tiny Tapeout: a 2×2 FP8 matrix multiplier
 
-The goal is to take the matrix-multiplication example from our work with Patrice on MMAlpha all the way to a chip we can test on a demo board. This repository contains the **four-PE Design02 array**, its Tiny Tapeout interface, and the tests for both the generated Verilog and the routed SKY130 circuit.
+The goal is to turn the MMAlpha matrix-multiplication example developed with Patrice into a SKY130 chip that computes C = A × B. This repository contains the **four-PE Design02 array**, its Tiny Tapeout interface, and the tests for both the generated Verilog and the routed circuit.
 
 [![RTL and arithmetic tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/test.yaml)
 [![GDS, timing, precheck and gate tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml)
@@ -24,7 +24,7 @@ The screenshot below is a run of the **routed gate-level netlist**. The seven na
 
 These are simulation and layout results. Testing the fabricated chip is still to come. The [verification record](test/verification.json) contains the source hashes, tool versions and measured timing results.
 
-### Run the tests
+### Reproducing the tests
 
 From the repository root, with Python 3.11 and Icarus Verilog 12 installed:
 
@@ -90,11 +90,11 @@ Inside each PE:
 
 The array needs four input bytes at once. The Tiny Tapeout wrapper therefore collects eight bytes first, feeds the two sets of four operands to the array, and captures all four results. It then lets the board read one result byte at a time. This is the purpose of the buffers and output selector around the array.
 
-The generated array and original byte wrapper are preserved. The **2×2 array** describes the four arithmetic PEs; the **2×2 tile footprint** describes the area reserved on the shuttle. This FP8 implementation needs four tiles: the two-tile attempt failed placement at 143.5% utilization.
+The **2×2 array** contains four arithmetic PEs. Its **2×2 Tiny Tapeout footprint** occupies four tiles.
 
 ## Repository structure
 
-Start with [src/project.v](src/project.v) to follow a transaction, [test/test.py](test/test.py) to see what is checked, and [board/bringup.py](board/bringup.py) to run the board examples.
+The byte interface is in [src/project.v](src/project.v), the regression tests in [test/test.py](test/test.py), and the demo-board tests in [board/bringup.py](board/bringup.py).
 
 ```text
 src/
@@ -129,8 +129,6 @@ info.yaml               Shuttle metadata: top module, source files, pins, four t
 
 The HDL hierarchy is `tt_um_mmalpha` in `project.v`, then its `array_core` instance of `alpha_design` in `array.sv`. That module instantiates four `e4m3_mul_w8_l5` and four `e4m3_add_w8_l0` operators, with four feedback registers. The generated instance indices follow the paper's processor coordinates (column, row); the external result selector uses C11, C12, C21, C22.
 
-Build products such as `tt/`, `runs/`, `tt_submission/` and the copied gate netlist are ignored by Git. The old integer layout image in `docs/design02-paper-route.png` belongs to the [earlier integer experiment](https://github.com/Bynaryman/ttsky26e-mmalpha/tree/paper-design02). The [layout viewer](https://bynaryman.github.io/ttsky26e-mmalpha/) shows the current FP8 chip.
-
 ## Tiny Tapeout I/O
 
 Tiny Tapeout gives a design eight input pins, eight output pins and eight bidirectional pins, plus clock and reset. This project uses **21 of those 24 data/control pins**. The three unused pins are UIO3–5.
@@ -144,37 +142,29 @@ Tiny Tapeout gives a design eight input pins, eight output pins and eight bidire
 | UIO[5:3] | Unused | The chip never drives these pins and ignores their inputs |
 | UIO6 | Output | READY: the input buffer can accept a byte |
 | UIO7 | Output | VALID: the four stored results can be read |
-| clk | Input | Clock; single-step it for the first board tests |
-| rst_n | Input | Active-low reset; hold low through a rising clock edge |
+| clk | Input | Rising-edge clock |
+| rst_n | Input | Active-low reset, sampled on a rising clock edge |
 
 The three Verilog ports **`uio_in`, `uio_out` and `uio_oe` represent the same eight physical UIO pins**. They are the input values, output values and direction controls for those pins. A 1 in `uio_oe` lets the chip drive that pin.
 
 While selected and out of reset, the chip uses `uio_oe = 0xC0`, so it drives only READY and VALID. The board uses `uio_oe_pico = 0x07`, so it drives only WRITE and SELECT. These masks do not overlap. During reset or deselection the chip sets its mask to zero and releases all UIO pins. `ena` is supplied by the Tiny Tapeout selection logic; it does not consume another UI or UIO pin.
 
-## First test on the demo board
+### Byte interface
 
-The board script uses the same seven known-answer transactions as the simulation:
-
-```sh
-python -m pip install mpremote
-mpremote run board/bringup.py
-```
-
-This needs the matching Tiny Tapeout board and shuttle firmware with `tt_um_mmalpha` available. Turn off the input DIP switches when the microcontroller drives UI. The script selects the design, stops the automatic clock, resets it and sets the host UIO mask to `0x07`.
-
-To do one transaction by hand, multiply A = [[1, 2], [3, 4]] by B = [[5, 6], [7, 8]]. The byte order groups the operands for the first array cycle, then the second. All bytes below are **hex**:
+Each rising edge with WRITE and READY high accepts one byte. WRITE low pauses a partially loaded frame. The byte order groups the operands for the first array cycle, then the second. For A = [[1, 2], [3, 4]] and B = [[5, 6], [7, 8]], the input is:
 
 | Write number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Entry | A11 | A21 | B11 | B12 | A12 | A22 | B21 | B22 |
-| UI byte | 38 | 44 | 4A | 4C | 40 | 48 | 4E | 50 |
+| UI byte (hex) | 38 | 44 | 4A | 4C | 40 | 48 | 4E | 50 |
 
-1. With the clock stopped and WRITE low, hold reset low through a clock pulse, then release it. Expect READY = 1, VALID = 0 and UO = 0.
-2. Set WRITE high. Put each byte on UI and pulse the clock once. WRITE low pauses a partially loaded frame.
-3. After byte 8, lower WRITE and pulse **seven clocks**. READY and VALID rise together on the seventh edge. Writes during these seven clocks are ignored.
-4. Keep WRITE low and select 0, 1, 2 and 3. Read **5A, 5B, 63, 64** from UO, which means **20, 22, 44, 48** in FP8. Selection needs no clock. Allow the output to settle before reading it.
+After the eighth write, READY goes low for **seven clocks** and writes are ignored. READY and VALID rise together when the four results are stored. SELECT values 0, 1, 2 and 3 expose C11, C12, C21 and C22 on UO. Selection is combinational and needs no clock edge.
 
-These differ from the real-number product because the chip rounds each product and each sum to FP8. The results stay available until the next accepted write. Keep the clock stopped while reading during bring-up. With continuous writes, frames can start 15 clocks apart, but the controller must finish reading the previous result before accepting the next frame.
+For this example, the result bytes are **5A, 5B, 63, 64**, representing **20, 22, 44, 48**. These differ from the real-number product because each product and sum is rounded to FP8.
+
+Results remain available until the next accepted write. With continuous writes, frames can start 15 clocks apart; all four results must be read before the next frame starts. A reset or deselection sampled on a rising edge discards the transaction. Once a clocked reset is released, READY is high, VALID is low and UO is zero.
+
+[board/bringup.py](board/bringup.py) applies the same seven known-answer transactions used in simulation. The [datasheet](docs/info.md#how-to-test) contains the demo-board procedure and hardware requirements.
 
 ## Arithmetic format
 
@@ -182,7 +172,7 @@ An FP8 value occupies one byte: **1 sign bit, 4 exponent bits with bias 7, and 3
 
 Each PE starts at +0 and computes two separately rounded products and sums. Rounding is to the nearest representable value, with ties going to an even significand. In the paper's cancellation example, 1.125 × 1.125 rounds to 1.25 before being added to −1.25, so the result is +0. A fused calculation would instead give 0.015625. This example is included in the board tests.
 
-Use the byte encoding above when preparing data. In particular, software that uses the finite-only [E4M3FN format](https://onnx.ai/onnx/technical/float8.html) has different encodings at the top of the range. The reference in [test/fp8.py](test/fp8.py) implements this chip's format.
+This encoding differs from the finite-only [E4M3FN format](https://onnx.ai/onnx/technical/float8.html) at the top of the range. The reference in [test/fp8.py](test/fp8.py) implements this chip's format.
 
 ## Physical implementation
 
