@@ -9,7 +9,7 @@ from cocotb.triggers import Timer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
 from bringup import check_vectors
-from fp8 import matrix
+from reference import matrix, VECTORS
 
 
 def check_uio(dut):
@@ -85,7 +85,7 @@ async def transaction(dut, a, b, rng):
 
 @cocotb.test()
 async def demo_board_known_answers(dut):
-    """Execute the board's FP8 known-answer transactions against real HDL pins."""
+    """Execute the selected design's known-answer transactions at real HDL pins."""
     await reset(dut)
 
     @resume
@@ -103,12 +103,12 @@ async def demo_board_known_answers(dut):
     async def tick():
         await pulse(dut)
 
-    await bridge(check_vectors)(write, tick, read)
+    await bridge(check_vectors)(write, tick, read, VECTORS)
 
 
 @cocotb.test()
 async def random_frames_and_write_stalls(dut):
-    """Compare all four outputs to the exact E4M3 rounding model."""
+    """Compare all four outputs to the selected exact numerical reference."""
     await reset(dut)
     rng = random.Random(260502)
     for case in range(256):
@@ -136,7 +136,10 @@ async def reset_and_deselection_recovery(dut):
             dut.uio_in.value = 0
             abort.value = 1
             await pins(dut, 0x40, 0)
-            await transaction(dut, [[0x38, 0x40], [0x44, 0x48]], [[0x4a, 0x4c], [0x4e, 0x50]], rng)
+            frame = next(frame for name, frame, _ in VECTORS if name == "asymmetric")
+            a = [[frame[0], frame[4]], [frame[1], frame[5]]]
+            b = [[frame[2], frame[3]], [frame[6], frame[7]]]
+            await transaction(dut, a, b, rng)
 
 
 @cocotb.test()

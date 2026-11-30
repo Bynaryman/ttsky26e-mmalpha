@@ -17,7 +17,7 @@
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 25,
+  "CLOCK_PERIOD": 20,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
@@ -37,7 +37,7 @@
   "//": "!!! DO NOT CHANGE ANYTHING BELOW THIS POINT !!!",
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 
-  "//": "The FP8 tile uses separate routing and signoff constraints. See README.md.",
+  "//": "Design02 uses separate routing and signoff constraints. See README.md.",
   "RSZ_CORNERS": [
     "max_ss_100C_1v60",
     "nom_tt_025C_1v80",
@@ -45,21 +45,11 @@
   ],
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "RUN_POST_GRT_RESIZER_TIMING": true,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
-  "GRT_DESIGN_REPAIR_MAX_CAP_PCT": 30,
   "CTS_SINK_CLUSTERING_SIZE": 6,
   "PNR_SDC_FILE": "dir::route.sdc",
   "SIGNOFF_SDC_FILE": "dir::signoff.sdc",
   "CTS_DISTANCE_BETWEEN_BUFFERS": 26,
   "EXTRA_EXCLUDED_CELLS": [
-    "sky130_fd_sc_hd__a211oi_1",
-    "sky130_fd_sc_hd__a211oi_2",
-    "sky130_fd_sc_hd__o21ai_0",
-    "sky130_fd_sc_hd__o21ai_1",
-    "sky130_fd_sc_hd__o21ai_2",
-    "sky130_fd_sc_hd__nor4_1",
-    "sky130_fd_sc_hd__inv_1",
-    "sky130_fd_sc_hd__inv_2",
     "sky130_fd_sc_hd__buf_1",
     "sky130_fd_sc_hd__clkbuf_1",
     "sky130_fd_sc_hd__clkdlybuf4s15_1",

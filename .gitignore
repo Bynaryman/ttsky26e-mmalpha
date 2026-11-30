@@ -16,3 +16,5 @@ test/gate_level_netlist.v
 /tt/
 /docs/doc.typ
 /datasheet.pdf
+/test/output/
+/variants/fp8/__pycache__/

@@ -5,11 +5,14 @@ module multiplier_tb;
     wire [7:0] product, sum;
     reg [15:0] expected [0:65535];
     integer sample, pair;
-    e4m3_mul_w8_l5 mul(.clk(clk), .reset(reset), .a(a), .b(b), .y(product));
-    e4m3_add_w8_l0 add(.clk(clk), .reset(reset), .a(a), .b(b), .y(sum));
+    string expected_file;
+    integer_mul_w8_l5 mul(.clk(clk), .reset(reset), .a(a), .b(b), .y(product));
+    integer_add_w8_l0 add(.clk(clk), .reset(reset), .a(a), .b(b), .y(sum));
     always #5 clk = ~clk;
     initial begin
-        $readmemh("sim_build/expected.hex", expected);
+        if (!$value$plusargs("expected=%s", expected_file))
+            $fatal(1, "Expected +expected=PATH");
+        $readmemh(expected_file, expected);
         @(negedge clk);
         reset = 0;
         for (sample = 0; sample < 65536 + 4; sample = sample + 1) begin
@@ -27,7 +30,7 @@ module multiplier_tb;
                     $fatal(1, "mul(%04h): got %h, expected %h", pair, product, expected[pair][15:8]);
             end
         end
-        $display("PASS all 65536 operand pairs for each E4M3 operator");
+        $display("PASS all 65536 operand pairs for each 8-bit modular operator");
         $finish;
     end
 endmodule

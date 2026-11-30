@@ -1,9 +1,11 @@
 """Draw the actual timing changes and label only bus values present in the VCD."""
 from pathlib import Path
 from html import escape
-from fp8 import matrix
+from reference import matrix, DESIGN, BYTE_LABEL
 
 folder = Path(__file__).resolve().parents[1] / 'docs/waveforms'
+if DESIGN == 'fp8':
+    folder /= 'fp8'
 events = {}
 ids = {}
 for line in (folder / 'matrices.vcd').read_text().splitlines():
@@ -59,7 +61,7 @@ for name,start in zip(('identity','random'), starts):
     def x(ns): return x0+(ns-left)*(x1-x0)/(right-left)
     src=['<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="407" viewBox="0 0 1152 407" role="img">',
          f'<title>{name.capitalize()} matrix multiplication on the routed SKY130 netlist</title>',
-         '<desc>Pin transitions from Icarus Verilog. Matrix entries and data buses are hexadecimal E4M3 bytes. Times are relative to the first write.</desc>',
+         f'<desc>Pin transitions from Icarus Verilog. Matrix entries and data buses are hexadecimal {DESIGN} bytes. Times are relative to the first write.</desc>',
          '<style>text{font-family:DejaVu Sans,Arial,sans-serif;fill:#202e3c}.mono{font-family:DejaVu Sans Mono,monospace}.bus{font-family:DejaVu Sans Mono,monospace;font-weight:600}</style>',
          '<rect width="1152" height="407" fill="#ffffff"/>']
     def text(xp,yp,s,size=14,anchor='start',cls='',color=None,weight=None):
@@ -84,7 +86,7 @@ for name,start in zip(('identity','random'), starts):
     draw_matrix(180,'B',B,blue)
     text(309,41,'=',21,'middle')
     draw_matrix(335,'C',[out[:2],out[2:]],green)
-    text(1128,40,'E4M3 bytes in hex',15,'end',color='#536675')
+    text(1128,40,BYTE_LABEL,15,'end',color='#536675')
     line(23,67,1128,67,'#ccd7de')
     ys={'CLK':128,'WRITE':158,'UI[7:0]':189,'READY':238,'VALID':267,'SELECT':300,'UO[7:0]':334}
     for label,y in ys.items(): text(22,y+5,label,16,cls='mono')

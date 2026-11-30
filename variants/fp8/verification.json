@@ -1,0 +1,162 @@
+{
+  "scope": "Retained four-PE Design02 FP8 E4M3 implementation in 2x2 tiles; the current shuttle uses the separate integer implementation. Fabricated silicon measurements are pending.",
+  "hardening": {
+    "flow": "LibreLane 3.0.14",
+    "pdk": "sky130A",
+    "library": "sky130_fd_sc_hd",
+    "open_pdks": "8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+    "precheck_open_pdks": "0536d02d875c8f67dd7cca3902ac457e62f20005",
+    "tt_support_tools": "7d2d2ef5261eb1df16d0bc342834d48a8a276881"
+  },
+  "paper_architecture": {
+    "paper": "IMPACT Design02 E4M3",
+    "source_sv_sha256": "4df671a39e6ec4d6cb5a90d54141de2928e5882b8774bf01f889f186e82850fb",
+    "repository_sv_sha256": "a804a080094aa9e28a62f4d0bfc804995655690008db7a996ffbdb93baffd0e6",
+    "only_comment_changes": true,
+    "wrapper_sha256": "5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0",
+    "multipliers": 4,
+    "combinational_adders": 4,
+    "feedback_registers": 4,
+    "output_cycle": 7
+  },
+  "paper_cycle_data_checks": 2831,
+  "two_tile_attempt": {
+    "placed_utilization_percent": 143.547,
+    "result": "global placement failed"
+  },
+  "sha256": {
+    "array.sv": "a804a080094aa9e28a62f4d0bfc804995655690008db7a996ffbdb93baffd0e6",
+    "project.v": "5781d5856337e32c6c9e2991d3a0989b05ff56bc84846dad99d62ec1a93bc6e0",
+    "tt_um_mmalpha.gds": "b7f73430e1b867a47a679c5045b16fc5e898219f025df293d8c6a33c4f6d0592",
+    "tt_um_mmalpha.pnl.v": "451ca5a84c642d293b4de82b3d5e95598e4a6aaed90ede04609f8cf8874be8d3"
+  },
+  "rtl_pass": [
+    "demo_board_known_answers",
+    "random_frames_and_write_stalls",
+    "reset_and_deselection_recovery",
+    "continuous_writes"
+  ],
+  "gate_level_pass": [
+    "demo_board_known_answers",
+    "random_frames_and_write_stalls",
+    "reset_and_deselection_recovery",
+    "continuous_writes"
+  ],
+  "gate_waveforms_pass": [
+    "identity_and_seeded_random"
+  ],
+  "exhaustive_pairs_pass": {
+    "multiply": 65536,
+    "add": 65536
+  },
+  "precheck_pass": [
+    "Magic DRC",
+    "KLayout FEOL",
+    "KLayout BEOL",
+    "KLayout offgrid",
+    "KLayout pin label overlapping drawing",
+    "KLayout zero area",
+    "KLayout Checks",
+    "Pin check",
+    "Boundary check",
+    "Power pin check",
+    "Layer check",
+    "Cell name check",
+    "urpm/nwell check",
+    "hvtp/nwell check",
+    "lvtn/nwell check",
+    "Analog pin check",
+    "Verilog syntax check"
+  ],
+  "route_metrics": {
+    "design__die__bbox": "0.0 0.0 334.88 225.76",
+    "design__instance__area__stdcell": 55535.8,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "antenna__violating__nets": 0,
+    "design__max_slew_violation__count": 0,
+    "design__max_fanout_violation__count": 0,
+    "design__max_cap_violation__count": 0
+  },
+  "extracted_slack_by_period_ns": {
+    "25.0": {
+      "max_ff_n40C_1v95": {
+        "setup_ns": 15.773285,
+        "hold_ns": 0.101591
+      },
+      "max_ss_100C_1v60": {
+        "setup_ns": 3.147314,
+        "hold_ns": 0.805671
+      },
+      "max_tt_025C_1v80": {
+        "setup_ns": 13.448833,
+        "hold_ns": 0.303346
+      },
+      "min_ff_n40C_1v95": {
+        "setup_ns": 15.826464,
+        "hold_ns": 0.102762
+      },
+      "min_ss_100C_1v60": {
+        "setup_ns": 3.4566,
+        "hold_ns": 0.79705
+      },
+      "min_tt_025C_1v80": {
+        "setup_ns": 13.644758,
+        "hold_ns": 0.298711
+      },
+      "nom_ff_n40C_1v95": {
+        "setup_ns": 15.799414,
+        "hold_ns": 0.102134
+      },
+      "nom_ss_100C_1v60": {
+        "setup_ns": 3.312397,
+        "hold_ns": 0.801283
+      },
+      "nom_tt_025C_1v80": {
+        "setup_ns": 13.548982,
+        "hold_ns": 0.301027
+      }
+    }
+  },
+  "interface_regression": {
+    "rechecked_on": "2026-11-30",
+    "rtl_and_gate_level": "four interface tests and identity/random examples pass for each implementation",
+    "known_answer_examples": 7,
+    "random_matrix_pairs": 256,
+    "reset_boundaries_per_control": 16,
+    "continuous_frames": 32,
+    "host_uio_drive_mask": "0x07",
+    "chip_uio_drive_mask_selected": "0xC0",
+    "chip_uio_drive_mask_reset_or_deselected": "0x00",
+    "unused_pins": "UIO3, UIO4, UIO5 remain high impedance",
+    "sha256": {
+      "test/tb.v": "4d72ac9ded8fb2871b9fa558ed222906c73683bc7690c390f403559ba7e53709",
+      "test/test.py": "93e444d2fdb574b37b793bf968b96fe7aedd9d83d2ff0cc4f4cdba356edc7472",
+      "test/reference.py": "37768f06467967d9f8be0fd4cd3d00cd333a2e8e08efef2df4761e5a864f24a8",
+      "test/waveforms.py": "ba883cebde0014ffc850bcf23fdaff474267d5a2782f7cacf486737853c3da67",
+      "test/plot_waveforms.py": "e47790cff30d1fe9f06328777591c3690028f3d80aa76f96c86f0bcc261c2bf9",
+      "test/Makefile": "2e4a55d17a3609a19946a12ed2fd158bffdfc64fbc01690ad5833f677805fe2d",
+      "board/bringup.py": "83982433643ae78694da197954a2426c3da88f670ac11c61eef3138734bed486",
+      "test/fp8.py": "bddd0fe441d792facca52d9afa836a66da563fa8f8a99f90bdbb25a58407d9a6",
+      "variants/fp8/array.sv": "a804a080094aa9e28a62f4d0bfc804995655690008db7a996ffbdb93baffd0e6",
+      "variants/fp8/vectors.py": "84913a168dda8b8f19ba5400223826e9a684a9c4aecbf7fbdf15e4a7138ecc78",
+      "variants/fp8/operators_tb.sv": "e2e2174e5696599baddda6ffdfdd692395a0a34831798c7385e0e7e73eb67d00"
+    }
+  },
+  "physical_results_origin": "5919d47; unchanged FP8 RTL and original four-tile layout, preserved at revision 2a9b95d19c51dbd291e9b9978107b6046d427a12",
+  "historical_interface_regression": {
+    "rechecked_on": "2026-11-28",
+    "rtl_and_gate_level": "four interface tests passing with resolved bidirectional-pin model",
+    "host_uio_drive_mask": "0x07",
+    "chip_uio_drive_mask_selected": "0xC0",
+    "chip_uio_drive_mask_reset_or_deselected": "0x00",
+    "unused_pins": "UIO3, UIO4, UIO5 remain high impedance",
+    "sha256": {
+      "test/tb.v": "4d72ac9ded8fb2871b9fa558ed222906c73683bc7690c390f403559ba7e53709",
+      "test/test.py": "fd75e404261eabadbefbd6ec5cfd3312b3e7b28aca8bb1153d2d0909e376296e",
+      "test/plot_waveforms.py": "ab2305e4615c3887e813ed1236d24972a8760cd91f724941dbb7245963a62832",
+      "board/bringup.py": "28cbff078d53e2b95bbad51dc6e4068c3eed4184eba44a93a08fd0e6378a03c5"
+    }
+  }
+}

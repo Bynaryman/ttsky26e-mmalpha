@@ -11,7 +11,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "$(realpath "$PDK_ROOT"):/pdk:ro" -v "$root/test:/test:ro" \
     -v "$(realpath "$run/final"):/final:ro" -v "$(realpath "$run/timing-check"):/out" \
     -e FINAL_DIR=/final --entrypoint sh ghcr.io/librelane/librelane:3.0.14 -ec '
-    for TEST_PERIOD in 25.0; do
+    for TEST_PERIOD in 20.0 12.5; do
         for RC_CORNER in min nom max; do
             for PVT_CORNER in ff_n40C_1v95 tt_025C_1v80 ss_100C_1v60; do
                 export TEST_PERIOD RC_CORNER PVT_CORNER
@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 passed = True
-for period in ("25.0",):
+for period in ("20.0", "12.5"):
     setup, hold = [], []
     for rc, pvt in itertools.product(("min", "nom", "max"), ("ff_n40C_1v95", "tt_025C_1v80", "ss_100C_1v60")):
         report = Path(sys.argv[1]) / f"{period}_{rc}_{pvt}.rpt"
