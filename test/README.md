@@ -89,13 +89,3 @@ DESIGN=fp8 python test/plot_waveforms.py
 ```
 
 Each capture contains an identity transaction followed by the seed-27 matrix pair. The plotter reads the VCD, checks the eight accepted bytes, seven-clock wait and four result bytes against the selected reference, then writes `identity.svg` and `random.svg`. Labels come from the trace. Times are relative to the first write of each transaction.
-
-The integer test-output figure is also reproducible from actual logs:
-
-```sh
-mkdir -p test/output
-make -C test GATES=yes > test/output/integer-gate.log 2>&1
-python -m cocotb_tools.check_results test/results.xml
-make -C test operators > test/output/integer-operators.log 2>&1
-python test/render_test_output.py
-```

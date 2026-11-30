@@ -78,7 +78,6 @@ test/
 docs/
   info.md               Integer shuttle datasheet and board instructions
   tinytapeout-custom.png Introductory artwork
-  integer-testbench.svg Integer gate-level and exhaustive test output
   fp8-testbench.png      FP8 gate-level and exhaustive test output
   paper/                Article figures, including its four-tile FP8 layout
   waveforms/            Integer VCD and plots; FP8 examples in fp8/
@@ -95,9 +94,25 @@ The next section presents the [tests and results](#tests-and-results): checks of
 [![Integer GDS, timing, precheck and gate tests](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/gds.yaml)
 [![Datasheet](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/Bynaryman/ttsky26e-mmalpha/actions/workflows/docs.yaml)
 
-The captured output below comes from the **integer routed gate-level netlist**, followed by the exhaustive RTL operator test. The five named examples are the same transactions used by the demo-board script, with result bytes printed in hex.
+The terminal output below comes from the **integer routed gate-level netlist**, followed by the exhaustive RTL operator test. The five named examples are the same transactions used by the demo-board script, with result bytes printed in hex.
 
-![Integer test output: five known-answer examples, four passing gate-level interface tests, and all 65,536 operand pairs passing for each arithmetic operator.](docs/integer-testbench.svg)
+```text
+PASS zero C(hex): 00 00 00 00
+PASS identity C(hex): 12 34 56 78
+PASS asymmetric C(hex): 13 16 2B 32
+PASS swap rows C(hex): 02 FF 80 01
+PASS wraparound C(hex): 02 02 02 02
+
+** TEST                                 STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+** test.demo_board_known_answers         PASS       12700.00           0.03     490051.53  **
+** test.random_frames_and_write_stalls   PASS      958000.00           0.88    1092879.01  **
+** test.reset_and_deselection_recovery   PASS      149700.00           0.13    1133556.14  **
+** test.continuous_writes                PASS       65800.00           0.06    1015345.47  **
+
+** TESTS=4 PASS=4 FAIL=0 SKIP=0                   1186200.00           1.10    1077752.49  **
+
+PASS all 65536 operand pairs for each 8-bit modular operator
+```
 
 | Check | Integer shuttle | Retained FP8 implementation |
 |---|---|---|
